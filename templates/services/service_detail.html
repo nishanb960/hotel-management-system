@@ -1,0 +1,98 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ service.name }} - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">{{ service.name }}</h1>
+        <p class="page-subtitle">{{ service.get_service_type_display }}</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'services:service_list' %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-2 gap-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+    <!-- Service Details -->
+    <div class="card">
+        <div class="card-body">
+            <div class="service-info">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--bg-light); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--primary);">
+                        {% if service.service_type == 'room_service' %}
+                            <i class="fas fa-concierge-bell"></i>
+                        {% elif service.service_type == 'restaurant' %}
+                            <i class="fas fa-utensils"></i>
+                        {% elif service.service_type == 'spa' %}
+                            <i class="fas fa-spa"></i>
+                        {% elif service.service_type == 'laundry' %}
+                            <i class="fas fa-tshirt"></i>
+                        {% elif service.service_type == 'transport' %}
+                            <i class="fas fa-car"></i>
+                        {% elif service.service_type == 'tour' %}
+                            <i class="fas fa-map-marked-alt"></i>
+                        {% elif service.service_type == 'conference' %}
+                            <i class="fas fa-users"></i>
+                        {% else %}
+                            <i class="fas fa-star"></i>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">Price</div>
+                        <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">रु {{ service.price }}</div>
+                        {% if service.duration %}
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Duration: {{ service.duration }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <h3>Description</h3>
+                <p style="color: var(--text-muted); line-height: 1.8;">{{ service.description }}</p>
+                
+                <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+                    <span class="badge badge-{{ service.is_active|yesno:'success,danger' }}">
+                        {% if service.is_active %}Available{% else %}Unavailable{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Booking Form -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Book This Service</span>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label>Booking Date & Time</label>
+                    {{ form.booking_date }}
+                </div>
+                
+                <div class="form-group">
+                    <label>Quantity</label>
+                    {{ form.quantity }}
+                </div>
+                
+                <div class="form-group">
+                    <label>Special Requests</label>
+                    {{ form.special_requests }}
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-check"></i> Book Now
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

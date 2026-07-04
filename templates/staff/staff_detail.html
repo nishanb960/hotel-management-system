@@ -1,0 +1,68 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Staff Details - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">Staff Details</h1>
+        <p class="page-subtitle">{{ staff.get_full_name|default:staff.username }}</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'staff:staff_edit' staff.id %}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Edit
+        </a>
+        <a href="{% url 'staff:staff_list' %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="profile-info" style="max-width: 500px;">
+            <div class="info-group" style="display: flex; padding: 0.75rem 0; border-bottom: 1px solid #e5e7eb;">
+                <div style="width: 150px; font-weight: 600;">Username</div>
+                <div>{{ staff.username }}</div>
+            </div>
+            <div class="info-group" style="display: flex; padding: 0.75rem 0; border-bottom: 1px solid #e5e7eb;">
+                <div style="width: 150px; font-weight: 600;">Full Name</div>
+                <div>{{ staff.get_full_name|default:'Not set' }}</div>
+            </div>
+            <div class="info-group" style="display: flex; padding: 0.75rem 0; border-bottom: 1px solid #e5e7eb;">
+                <div style="width: 150px; font-weight: 600;">Email</div>
+                <div>{{ staff.email }}</div>
+            </div>
+            <div class="info-group" style="display: flex; padding: 0.75rem 0; border-bottom: 1px solid #e5e7eb;">
+                <div style="width: 150px; font-weight: 600;">Role</div>
+                <div>
+                    {% if staff.is_superuser %}
+                        <span class="badge badge-danger">Administrator</span>
+                    {% elif groups %}
+                        {% for group in groups %}
+                            <span class="badge badge-info">{{ group.name }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="badge badge-muted">Staff</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-group" style="display: flex; padding: 0.75rem 0; border-bottom: 1px solid #e5e7eb;">
+                <div style="width: 150px; font-weight: 600;">Status</div>
+                <div>
+                    {% if staff.is_active %}
+                        <span class="badge badge-success">Active</span>
+                    {% else %}
+                        <span class="badge badge-danger">Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-group" style="display: flex; padding: 0.75rem 0;">
+                <div style="width: 150px; font-weight: 600;">Joined</div>
+                <div>{{ staff.date_joined|date:"F d, Y H:i" }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

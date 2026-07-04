@@ -1,0 +1,66 @@
+
+# Hotel Management System
+
+[![Django](https://img.shields.io/badge/Django-5.0.2-green)](https://www.djangoproject.com/)
+[![Python](https://img.shields.io/badge/Python-3.11-blue)](https://www.python.org/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-blue)](https://www.docker.com/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-orange)](https://www.mysql.com/)
+[![Redis](https://img.shields.io/badge/Redis-7.0-red)](https://redis.io/)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+A modern, production-ready hotel management platform built with Django 5.0.2, Docker, and Celery. Streamlines room bookings, customer management, payments, and staff operations with real-time analytics.
+
+## ✨ Features
+
+### Core Features
+ **Room Booking & Management** - Real-time availability and booking system
+ **Customer Relationship Management** - Complete customer profiles and history
+**Payment Processing** - Integrated with eSewa payment gateway
+ **Staff Management** - Role-based access control (Admin, Manager, Receptionist)
+ **Reports & Analytics** - Real-time dashboards and financial reports
+ **Social Authentication** - Login with Google and Apple
+ **Email Notifications** - Automated booking confirmations and reminders
+ **Export Data** - CSV/Excel export for reports and analytics
+
+### Technical Features
+ **Docker Containerization** - Easy deployment with Docker Compose
+ **Celery Async Tasks** - Background processing for emails and notifications
+**Redis Caching** - High-performance caching for faster responses
+ **JWT Authentication** - Secure API authentication
+ **Responsive Design** - Works on all devices (Bootstrap 5)
+ **RESTful API** - Fully documented API endpoints
+ **CORS Support** - Cross-origin resource sharing enabled
+
+##  Tech Stack
+
+### Backend
+- **Framework:** Django 5.0.2
+- **Language:** Python 3.11
+- **Database:** MySQL 8.0
+- **Cache:** Redis 7.0
+- **Queue:** Celery 5.3
+- **Server:** Gunicorn + Nginx
+
+### Frontend
+- **CSS Framework:** Bootstrap 5
+- **Icons:** Font Awesome 6
+- **JavaScript:** Vanilla JS + AJAX
+
+### DevOps
+- **Container:** Docker & Docker Compose
+- **Web Server:** Nginx (Reverse Proxy)
+- **Database GUI:** PHPMyAdmin
+- **Cache GUI:** Redis Commander
+
+##  Quick Start
+
+### Prerequisites
+- Docker & Docker Compose
+- Git
+
+### Installation
+
+1. **Clone the repository**
+```bash
+git clone https://github.com/yourusername/hotel-management-system.git
+cd hotel-management-system

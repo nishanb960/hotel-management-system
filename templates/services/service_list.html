@@ -1,0 +1,115 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Services - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">Hotel Services</h1>
+        <p class="page-subtitle">Explore our premium services</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'services:my_bookings' %}" class="btn btn-outline">
+            <i class="fas fa-list"></i> My Bookings
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="flex gap-2" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{% url 'services:service_list' %}" 
+               class="btn btn-{% if not current_type %}primary{% else %}outline{% endif %} btn-sm">
+                All Services
+            </a>
+            {% for type_code, type_name in service_types %}
+            <a href="{% url 'services:service_list' %}?type={{ type_code }}" 
+               class="btn btn-{% if current_type == type_code %}primary{% else %}outline{% endif %} btn-sm">
+                {{ type_name }}
+            </a>
+            {% endfor %}
+            
+            <div style="margin-left: auto;">
+                <form method="get" class="flex gap-2" style="display: flex; gap: 0.5rem;">
+                    <input type="text" name="search" placeholder="Search services..." 
+                           value="{{ search_query }}" class="form-control" style="width: 200px;">
+                    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                    {% if search_query %}
+                    <a href="{% url 'services:service_list' %}" class="btn btn-outline btn-sm">Clear</a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Services Grid -->
+<div class="grid grid-3 gap-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+    {% for service in services %}
+    <div class="service-card">
+        <div class="service-icon" style="text-align: center; padding: 1rem; background: var(--bg-light); border-radius: 12px 12px 0 0;">
+            {% if service.service_type == 'room_service' %}
+                <i class="fas fa-concierge-bell" style="font-size: 2rem; color: #667eea;"></i>
+            {% elif service.service_type == 'restaurant' %}
+                <i class="fas fa-utensils" style="font-size: 2rem; color: #f59e0b;"></i>
+            {% elif service.service_type == 'spa' %}
+                <i class="fas fa-spa" style="font-size: 2rem; color: #10b981;"></i>
+            {% elif service.service_type == 'laundry' %}
+                <i class="fas fa-tshirt" style="font-size: 2rem; color: #3b82f6;"></i>
+            {% elif service.service_type == 'transport' %}
+                <i class="fas fa-car" style="font-size: 2rem; color: #8b5cf6;"></i>
+            {% elif service.service_type == 'tour' %}
+                <i class="fas fa-map-marked-alt" style="font-size: 2rem; color: #ef4444;"></i>
+            {% elif service.service_type == 'conference' %}
+                <i class="fas fa-users" style="font-size: 2rem; color: #f59e0b;"></i>
+            {% else %}
+                <i class="fas fa-star" style="font-size: 2rem; color: #6b7280;"></i>
+            {% endif %}
+        </div>
+        <div class="service-content" style="padding: 1.25rem;">
+            <h3 style="margin-bottom: 0.5rem;">{{ service.name }}</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">{{ service.description|truncatechars:120 }}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border);">
+                <div>
+                    <span style="font-size: 1.25rem; font-weight: bold; color: var(--primary);">रु {{ service.price }}</span>
+                    {% if service.duration %}
+                    <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Duration: {{ service.duration }}</span>
+                    {% endif %}
+                </div>
+                <a href="{% url 'services:service_detail' service.id %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-arrow-right"></i> Book Now
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+        <i class="fas fa-concierge-bell" style="font-size: 3rem; color: #d1d5db;"></i>
+        <p style="margin-top: 1rem; color: var(--text-muted);">No services available at the moment</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if services.has_other_pages %}
+<div class="pagination" style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem;">
+    {% if services.has_previous %}
+        <a href="?page=1{% if current_type %}&type={{ current_type }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">&laquo; First</a>
+        <a href="?page={{ services.previous_page_number }}{% if current_type %}&type={{ current_type }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">Previous</a>
+    {% endif %}
+    
+    <span class="current" style="padding: 0.5rem 1rem;">
+        Page {{ services.number }} of {{ services.paginator.num_pages }}
+    </span>
+    
+    {% if services.has_next %}
+        <a href="?page={{ services.next_page_number }}{% if current_type %}&type={{ current_type }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">Next</a>
+        <a href="?page={{ services.paginator.num_pages }}{% if current_type %}&type={{ current_type }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">Last &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+
+
+{% endblock %}

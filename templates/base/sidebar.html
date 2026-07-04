@@ -1,0 +1,92 @@
+{% load static %}
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">
+            <i class="fas fa-crown"></i>
+        </div>
+        <span class="logo-text">The Dwarika</span>
+    </div>
+    
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+        <a href="{% url 'dashboard:redirect' %}" class="nav-item {% if request.resolver_match.url_name == 'redirect' %}active{% endif %}">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+        </a>
+        
+        {% if user.is_admin or user.is_receptionist %}
+        <div class="nav-section-label">Operations</div>
+        <a href="{% url 'bookings:booking_list' %}" class="nav-item">
+            <i class="fas fa-calendar-check"></i>
+            <span>Bookings</span>
+            <span class="nav-badge" id="pendingBookingsBadge">0</span>
+        </a>
+        <a href="{% url 'rooms:room_list' %}" class="nav-item">
+            <i class="fas fa-bed"></i>
+            <span>Rooms</span>
+        </a>
+        <a href="{% url 'customers:customer_list' %}" class="nav-item">
+            <i class="fas fa-users"></i>
+            <span>Customers</span>
+        </a>
+        <a href="{% url 'payments:payment_list' %}" class="nav-item">
+            <i class="fas fa-credit-card"></i>
+            <span>Payments</span>
+        </a>
+        {% endif %}
+        
+        {% if user.is_admin %}
+        <div class="nav-section-label">Management</div>
+        <a href="{% url 'staff:staff_list' %}" class="nav-item">
+            <i class="fas fa-user-tie"></i>
+            <span>Staff</span>
+        </a>
+        <a href="{% url 'services:service_list' %}" class="nav-item">
+            <i class="fas fa-concierge-bell"></i>
+            <span>Services</span>
+        </a>
+        <a href="{% url 'reports:reports_dashboard' %}" class="nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>Reports</span>
+        </a>
+        <div class="nav-section-label">System</div>
+        <a href="{% url 'settings_app:settings' %}" class="nav-item">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+        </a>
+        {% endif %}
+        
+        {% if user.is_customer %}
+        <div class="nav-section-label">My Account</div>
+        <a href="{% url 'bookings:booking_list' %}" class="nav-item">
+            <i class="fas fa-calendar-alt"></i>
+            <span>My Bookings</span>
+        </a>
+        <a href="{% url 'bookings:booking_create' %}" class="nav-item">
+            <i class="fas fa-plus-circle"></i>
+            <span>New Booking</span>
+        </a>
+        <a href="{% url 'services:my_requests' %}" class="nav-item">
+            <i class="fas fa-concierge-bell"></i>
+            <span>My Requests</span>
+        </a>
+        {% endif %}
+    </nav>
+    
+    <div class="sidebar-footer">
+        <div class="user-card" id="sidebarUserCard">
+            <div class="avatar">
+                {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}">
+                {% else %}
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                {% endif %}
+            </div>
+            <div class="user-info">
+                <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                <div class="user-role">{{ user.get_role_display }}</div>
+            </div>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </div>
+</aside>

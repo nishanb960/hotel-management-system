@@ -1,0 +1,800 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Book a Room - The Dwarika's Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .booking-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .booking-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        background: var(--bg-card);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        border: 1px solid var(--border);
+    }
+    
+    .booking-step {
+        flex: 1;
+        text-align: center;
+        padding: 0.5rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        position: relative;
+    }
+    
+    .booking-step.active {
+        color: var(--secondary);
+    }
+    
+    .booking-step.active::after {
+        content: '';
+        position: absolute;
+        bottom: -0.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 30px;
+        height: 3px;
+        background: var(--secondary);
+        border-radius: 2px;
+    }
+    
+    .booking-step.done {
+        color: var(--success);
+    }
+    
+    .booking-form {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    
+    .form-group label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+    
+    .form-group label .required {
+        color: var(--danger);
+        margin-left: 0.25rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        font-family: var(--font-body);
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--secondary);
+        box-shadow: 0 0 0 3px var(--secondary-dim);
+    }
+    
+    .form-control:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    
+    select.form-control {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        padding-right: 2rem;
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 80px;
+    }
+    
+    .full-width {
+        grid-column: 1 / -1;
+    }
+    
+    .room-details-card {
+        background: var(--secondary-dim);
+        border: 1px solid var(--secondary);
+        border-radius: var(--radius);
+        padding: 1rem;
+        margin-top: 0.5rem;
+        display: none;
+    }
+    
+    .room-details-card.show {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .room-details-card h4 {
+        color: var(--secondary-dark);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .room-details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+    }
+    
+    .room-detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.3rem 0;
+        font-size: 0.85rem;
+        border-bottom: 1px solid rgba(212, 160, 23, 0.1);
+    }
+    
+    .room-detail-item .label {
+        color: var(--text-muted);
+    }
+    
+    .room-detail-item .value {
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+    
+    .price-summary {
+        background: var(--bg-elevated);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        margin-top: 1.5rem;
+        border: 1px solid var(--border);
+    }
+    
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-light);
+        font-size: 0.9rem;
+    }
+    
+    .price-row:last-child {
+        border-bottom: none;
+    }
+    
+    .price-row.total {
+        font-size: 1.1rem;
+        font-weight: 700;
+        padding-top: 0.75rem;
+        border-top: 2px solid var(--border);
+        color: var(--primary);
+    }
+    
+    .price-row.total .amount {
+        color: var(--secondary);
+        font-size: 1.3rem;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: flex-end;
+    }
+    
+    .btn {
+        padding: 0.6rem 1.5rem;
+        border: none;
+        border-radius: var(--radius);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-primary);
+    }
+    
+    .btn-secondary {
+        background: var(--bg-elevated);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+        background: var(--bg-hover);
+    }
+    
+    .btn-success {
+        background: var(--success);
+        color: white;
+    }
+    
+    .btn-success:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+    
+    .availability-status {
+        margin-top: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius);
+        font-size: 0.85rem;
+        display: none;
+    }
+    
+    .availability-status.available {
+        display: block;
+        background: var(--success-bg);
+        color: var(--success);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .availability-status.unavailable {
+        display: block;
+        background: var(--danger-bg);
+        color: var(--danger);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    
+    .availability-status.checking {
+        display: block;
+        background: var(--info-bg);
+        color: var(--info);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+    
+    .guest-warning {
+        color: var(--danger);
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+        display: none;
+    }
+    
+    .guest-warning.show {
+        display: block;
+    }
+    
+    /* Debug info */
+    .debug-info {
+        background: #fef3c7;
+        border: 1px solid #f59e0b;
+        border-radius: var(--radius);
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+        color: #92400e;
+    }
+    .debug-info code {
+        background: #fff;
+        padding: 0.1rem 0.3rem;
+        border-radius: 3px;
+        font-size: 0.8rem;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .booking-container {
+            padding: 0 0.5rem;
+        }
+        
+        .booking-form {
+            padding: 1rem;
+        }
+        
+        .booking-steps {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .booking-step {
+            flex: 1 1 45%;
+            font-size: 0.7rem;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .form-actions .btn {
+            justify-content: center;
+        }
+        
+        .room-details-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-container">
+    <!-- Booking Steps -->
+    <div class="booking-steps">
+        <div class="booking-step active">1. Select Room</div>
+        <div class="booking-step">2. Guest Details</div>
+        <div class="booking-step">3. Payment</div>
+        <div class="booking-step">4. Confirmation</div>
+    </div>
+    
+    <!-- Debug Info -->
+    {% if available_rooms %}
+    <div class="debug-info">
+        <i class="fas fa-info-circle"></i> 
+        <strong>{{ available_rooms|length }} rooms</strong> found in the system.
+        {% for room in available_rooms %}
+        <span class="badge badge-primary">Room {{ room.room_number }} ({{ room.status }})</span>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="debug-info" style="background: #fee2e2; border-color: #ef4444; color: #991b1b;">
+        <i class="fas fa-exclamation-triangle"></i> 
+        <strong>No rooms found!</strong> Please add rooms in the admin panel or check your database.
+    </div>
+    {% endif %}
+    
+    <!-- Booking Form -->
+    <div class="booking-form">
+        <form method="post" id="bookingForm" action="{% url 'bookings:booking_create' %}">
+            {% csrf_token %}
+            
+            <div class="form-grid">
+                <!-- Left Column - Room Selection -->
+                <div>
+                    <h3 style="font-family: var(--font-display); margin-bottom: 1.5rem; color: var(--primary);">
+                        <i class="fas fa-bed" style="color: var(--secondary);"></i> Select Room
+                    </h3>
+                    
+                    <!-- Room Selection Dropdown -->
+                    <div class="form-group">
+                        <label>Select Room <span class="required">*</span></label>
+                        <select name="room" id="roomSelect" class="form-control" required>
+                            <option value="">-- Select a room --</option>
+                            {% for room in available_rooms %}
+                            <option value="{{ room.id }}" 
+                                    data-price="{{ room.price_per_night }}"
+                                    data-room-number="{{ room.room_number }}"
+                                    data-room-type="{{ room.get_room_type_display }}"
+                                    data-capacity="{{ room.capacity }}"
+                                    data-floor="{{ room.floor }}"
+                                    data-status="{{ room.status }}">
+                                Room {{ room.room_number }} - {{ room.get_room_type_display }} 
+                                (Capacity: {{ room.capacity }}) - रु {{ room.price_per_night|floatformat:0 }}/night
+                                {% if room.status != 'available' %} [{{ room.get_status_display }}]{% endif %}
+                            </option>
+                            {% empty %}
+                            <option value="">No rooms available - Please add rooms</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Room Details Card -->
+                    <div class="room-details-card" id="roomDetails">
+                        <h4><i class="fas fa-info-circle"></i> Selected Room Details</h4>
+                        <div class="room-details-grid">
+                            <div class="room-detail-item">
+                                <span class="label">Room Number</span>
+                                <span class="value" id="displayRoomNumber">-</span>
+                            </div>
+                            <div class="room-detail-item">
+                                <span class="label">Room Type</span>
+                                <span class="value" id="displayRoomType">-</span>
+                            </div>
+                            <div class="room-detail-item">
+                                <span class="label">Capacity</span>
+                                <span class="value" id="displayCapacity">-</span>
+                            </div>
+                            <div class="room-detail-item">
+                                <span class="label">Floor</span>
+                                <span class="value" id="displayFloor">-</span>
+                            </div>
+                            <div class="room-detail-item">
+                                <span class="label">Price per Night</span>
+                                <span class="value" id="displayPrice">रु 0</span>
+                            </div>
+                            <div class="room-detail-item">
+                                <span class="label">Status</span>
+                                <span class="value" id="displayStatus">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Availability Status -->
+                    <div id="availabilityStatus" class="availability-status"></div>
+                    
+                    <!-- Number of Guests -->
+                    <div class="form-group">
+                        <label>Number of Guests <span class="required">*</span></label>
+                        <input type="number" name="guests" id="guestCount" class="form-control" 
+                               min="1" max="10" value="1" required>
+                        <div class="guest-warning" id="guestWarning">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            Room capacity is <span id="capacityWarning">0</span> guests
+                        </div>
+                    </div>
+                    
+                    <!-- Date Selection -->
+                    <div class="form-group">
+                        <label>Check-in Date <span class="required">*</span></label>
+                        <input type="date" name="check_in" id="checkIn" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Check-out Date <span class="required">*</span></label>
+                        <input type="date" name="check_out" id="checkOut" class="form-control" required>
+                    </div>
+                </div>
+                
+                <!-- Right Column - Guest Information -->
+                <div>
+                    <h3 style="font-family: var(--font-display); margin-bottom: 1.5rem; color: var(--primary);">
+                        <i class="fas fa-user" style="color: var(--secondary);"></i> Guest Information
+                    </h3>
+                    
+                    <div class="form-group">
+                        <label>Guest Name <span class="required">*</span></label>
+                        <input type="text" name="guest_name" id="guestName" class="form-control" 
+                               value="{{ user.get_full_name|default:user.username }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Guest Email <span class="required">*</span></label>
+                        <input type="email" name="guest_email" id="guestEmail" class="form-control" 
+                               value="{{ user.email|default:'' }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Guest Phone <span class="required">*</span></label>
+                        <input type="tel" name="guest_phone" id="guestPhone" class="form-control" 
+                               placeholder="+977 XXXXXXXXXX" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>ID Proof Number</label>
+                        <input type="text" name="id_proof" id="idProof" class="form-control" 
+                               placeholder="Passport/Driving License/Citizenship">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Special Requests</label>
+                        <textarea name="special_requests" id="specialRequests" class="form-control" 
+                                  placeholder="Any special requests? (e.g., extra bed, vegetarian meal, early check-in)"></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Price Summary -->
+            <div class="price-summary">
+                <div class="price-row">
+                    <span>Price per night:</span>
+                    <span>रु <span id="pricePerNight">0</span></span>
+                </div>
+                <div class="price-row">
+                    <span>Number of nights:</span>
+                    <span id="numberOfNights">0</span>
+                </div>
+                <div class="price-row total">
+                    <span>Total Amount:</span>
+                    <span class="amount">रु <span id="totalAmount">0</span></span>
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <a href="{% url 'dashboard:redirect' %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-success" id="submitBtn" disabled>
+                    <i class="fas fa-credit-card"></i> Proceed to Payment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// ===== DOM ELEMENTS =====
+const roomSelect = document.getElementById('roomSelect');
+const guestCount = document.getElementById('guestCount');
+const checkIn = document.getElementById('checkIn');
+const checkOut = document.getElementById('checkOut');
+const submitBtn = document.getElementById('submitBtn');
+const availabilityStatus = document.getElementById('availabilityStatus');
+const guestWarning = document.getElementById('guestWarning');
+const capacityWarning = document.getElementById('capacityWarning');
+
+// Display elements
+const displayRoomNumber = document.getElementById('displayRoomNumber');
+const displayRoomType = document.getElementById('displayRoomType');
+const displayCapacity = document.getElementById('displayCapacity');
+const displayFloor = document.getElementById('displayFloor');
+const displayPrice = document.getElementById('displayPrice');
+const displayStatus = document.getElementById('displayStatus');
+const pricePerNight = document.getElementById('pricePerNight');
+const numberOfNights = document.getElementById('numberOfNights');
+const totalAmount = document.getElementById('totalAmount');
+
+// ===== ROOM DATA =====
+let currentRoom = {
+    id: null,
+    price: 0,
+    capacity: 0,
+    number: '',
+    type: '',
+    floor: 0,
+    status: ''
+};
+
+// ===== SET MIN DATES =====
+const today = new Date();
+const tomorrow = new Date(today);
+tomorrow.setDate(tomorrow.getDate() + 1);
+
+checkIn.min = today.toISOString().split('T')[0];
+checkOut.min = tomorrow.toISOString().split('T')[0];
+
+// Set default dates
+checkIn.value = today.toISOString().split('T')[0];
+checkOut.value = tomorrow.toISOString().split('T')[0];
+
+// ===== ROOM SELECTION =====
+roomSelect.addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    
+    console.log('Room selected:', this.value);
+    console.log('Option data:', selectedOption.dataset);
+    
+    if (this.value && selectedOption.value) {
+        currentRoom = {
+            id: this.value,
+            price: parseFloat(selectedOption.dataset.price) || 0,
+            capacity: parseInt(selectedOption.dataset.capacity) || 1,
+            number: selectedOption.dataset.roomNumber || '',
+            type: selectedOption.dataset.roomType || '',
+            floor: parseInt(selectedOption.dataset.floor) || 0,
+            status: selectedOption.dataset.status || ''
+        };
+        
+        console.log('Current room data:', currentRoom);
+        
+        // Update room details display
+        displayRoomNumber.textContent = currentRoom.number;
+        displayRoomType.textContent = currentRoom.type;
+        displayCapacity.textContent = currentRoom.capacity + ' guests';
+        displayFloor.textContent = currentRoom.floor;
+        displayPrice.textContent = 'रु ' + currentRoom.price.toLocaleString();
+        displayStatus.textContent = currentRoom.status.charAt(0).toUpperCase() + currentRoom.status.slice(1);
+        
+        // Update price display
+        pricePerNight.textContent = currentRoom.price.toLocaleString();
+        
+        // Show room details
+        document.getElementById('roomDetails').classList.add('show');
+        
+        // Update guest max
+        guestCount.max = currentRoom.capacity;
+        guestCount.min = 1;
+        
+        // Validate guests
+        validateGuests();
+        
+        // Check availability
+        checkAvailability();
+        
+        // Calculate total
+        calculateTotal();
+        
+        // Enable submit if all valid
+        updateSubmitButton();
+    } else {
+        document.getElementById('roomDetails').classList.remove('show');
+        resetPriceDisplay();
+        submitBtn.disabled = true;
+    }
+});
+
+// ===== GUEST VALIDATION =====
+function validateGuests() {
+    const guests = parseInt(guestCount.value) || 1;
+    
+    if (currentRoom.capacity > 0 && guests > currentRoom.capacity) {
+        capacityWarning.textContent = currentRoom.capacity;
+        guestWarning.classList.add('show');
+        return false;
+    } else {
+        guestWarning.classList.remove('show');
+        return true;
+    }
+}
+
+guestCount.addEventListener('change', function() {
+    validateGuests();
+    updateSubmitButton();
+});
+
+// ===== AVAILABILITY CHECK =====
+function checkAvailability() {
+    const roomId = roomSelect.value;
+    const checkInDate = checkIn.value;
+    const checkOutDate = checkOut.value;
+    
+    if (!roomId || !checkInDate || !checkOutDate) {
+        availabilityStatus.className = 'availability-status';
+        availabilityStatus.textContent = '';
+        submitBtn.disabled = true;
+        return;
+    }
+    
+    availabilityStatus.className = 'availability-status checking';
+    availabilityStatus.textContent = '⏳ Checking availability...';
+    submitBtn.disabled = true;
+    
+    fetch(`/rooms/check-availability/?room_id=${roomId}&check_in=${checkInDate}&check_out=${checkOutDate}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.available) {
+            availabilityStatus.className = 'availability-status available';
+            availabilityStatus.innerHTML = '✓ Room is available for selected dates!';
+            updateSubmitButton();
+        } else {
+            availabilityStatus.className = 'availability-status unavailable';
+            availabilityStatus.innerHTML = '✗ Room is not available for selected dates. Please try different dates.';
+            submitBtn.disabled = true;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        availabilityStatus.className = 'availability-status unavailable';
+        availabilityStatus.innerHTML = '✗ Error checking availability. Please try again.';
+        submitBtn.disabled = true;
+    });
+}
+
+// ===== CALCULATE TOTAL =====
+function calculateTotal() {
+    const checkInDate = checkIn.value;
+    const checkOutDate = checkOut.value;
+    
+    if (currentRoom.price > 0 && checkInDate && checkOutDate) {
+        const start = new Date(checkInDate);
+        const end = new Date(checkOutDate);
+        const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+        
+        if (nights > 0) {
+            const total = nights * currentRoom.price;
+            numberOfNights.textContent = nights;
+            totalAmount.textContent = total.toLocaleString();
+            return nights;
+        }
+    }
+    
+    numberOfNights.textContent = '0';
+    totalAmount.textContent = '0';
+    return 0;
+}
+
+function resetPriceDisplay() {
+    pricePerNight.textContent = '0';
+    numberOfNights.textContent = '0';
+    totalAmount.textContent = '0';
+}
+
+// ===== UPDATE SUBMIT BUTTON =====
+function updateSubmitButton() {
+    const isRoomSelected = roomSelect.value && currentRoom.id;
+    const isGuestsValid = validateGuests();
+    const isAvailable = availabilityStatus.className.includes('available');
+    const hasDates = checkIn.value && checkOut.value;
+    
+    if (isRoomSelected && isGuestsValid && isAvailable && hasDates) {
+        submitBtn.disabled = false;
+    } else {
+        submitBtn.disabled = true;
+    }
+}
+
+// ===== DATE CHANGES =====
+checkIn.addEventListener('change', function() {
+    const selectedDate = new Date(this.value);
+    const minCheckOut = new Date(selectedDate);
+    minCheckOut.setDate(minCheckOut.getDate() + 1);
+    checkOut.min = minCheckOut.toISOString().split('T')[0];
+    
+    if (checkOut.value && new Date(checkOut.value) <= selectedDate) {
+        checkOut.value = '';
+    }
+    
+    calculateTotal();
+    checkAvailability();
+    updateSubmitButton();
+});
+
+checkOut.addEventListener('change', function() {
+    calculateTotal();
+    checkAvailability();
+    updateSubmitButton();
+});
+
+// ===== FORM SUBMISSION =====
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    if (!roomSelect.value) {
+        e.preventDefault();
+        alert('Please select a room');
+        return false;
+    }
+    
+    if (!validateGuests()) {
+        e.preventDefault();
+        alert(`Please ensure number of guests does not exceed room capacity (${currentRoom.capacity} guests)`);
+        return false;
+    }
+    
+    if (!checkIn.value || !checkOut.value) {
+        e.preventDefault();
+        alert('Please select both check-in and check-out dates');
+        return false;
+    }
+    
+    const nights = calculateTotal();
+    if (nights <= 0) {
+        e.preventDefault();
+        alert('Check-out date must be after check-in date');
+        return false;
+    }
+    
+    return true;
+});
+
+// ===== INITIAL SETUP =====
+calculateTotal();
+console.log('Booking form initialized');
+console.log('Rooms in dropdown:', roomSelect.options.length);
+</script>
+{% endblock %}

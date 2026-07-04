@@ -1,0 +1,155 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Customers - Grand HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <div class="breadcrumb">
+            <a href="{% url 'dashboard:admin_dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">Customers</span>
+        </div>
+        <h1 class="page-title">Customers</h1>
+        <p class="page-subtitle">{{ customers|length }} registered guests</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'customers:customer_search' %}" class="btn btn-outline">
+            <i class="fas fa-search"></i> Search
+        </a>
+        <button class="btn btn-outline" id="exportCustomers">
+            <i class="fas fa-download"></i> Export
+        </button>
+        <a href="{% url 'customers:customer_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Customer
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filters-card">
+    <div class="filter-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="customerSearch" placeholder="Search customers…">
+    </div>
+    <div class="filter-divider"></div>
+    <label>Loyalty</label>
+    <select class="filter-select" id="membershipFilter">
+        <option value="">All Tiers</option>
+        <option value="regular">Regular</option>
+        <option value="silver">Silver</option>
+        <option value="gold">Gold</option>
+        <option value="platinum">Platinum</option>
+    </select>
+    <label>Status</label>
+    <select class="filter-select" id="statusFilter">
+        <option value="">All</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+    </select>
+</div>
+
+<!-- Table -->
+<div class="table-wrapper">
+    <table id="customersTable" class="table">
+        <thead>
+            <tr>
+                <th class="sortable">Guest</th>
+                <th class="sortable">Email</th>
+                <th class="sortable">Phone</th>
+                <th class="sortable">Total Stays</th>
+                <th class="sortable">Total Spent</th>
+                <th class="sortable">Last Visit</th>
+                <th>Loyalty</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in customers %}
+            <tr>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <div class="avatar" style="width:30px;height:30px;font-size:.7rem">
+                            {{ customer.full_name|slice:":1" }}
+                        </div>
+                        {{ customer.full_name }}
+                    </div>
+                </td>
+                <td>{{ customer.email }}</td>
+                <td class="font-mono text-sm">{{ customer.phone }}</td>
+                <td>{{ customer.total_bookings }}</td>
+                <td class="font-mono">रु {{ customer.total_spent|floatformat:0 }}</td>
+                <td>{{ customer.last_visit|date:"M d, Y"|default:"Never" }}</td>
+                <td>
+                    <span class="badge badge-{{ customer.membership_type }}">{{ customer.get_membership_type_display }}</span>
+                </td>
+                <td>
+                    <div class="table-actions">
+                        <a href="{% url 'customers:customer_detail' customer.id %}" class="btn btn-ghost btn-sm">View</a>
+                        <a href="{% url 'customers:customer_edit' customer.id %}" class="btn btn-outline btn-sm">Edit</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center text-muted py-4">No customers found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if customers.has_other_pages %}
+<div class="pagination">
+    {% if customers.has_previous %}
+        <a href="?page={{ customers.previous_page_number }}" class="page-btn">&laquo;</a>
+    {% endif %}
+    
+    {% for i in customers.paginator.page_range %}
+        {% if customers.number == i %}
+            <span class="page-btn active">{{ i }}</span>
+        {% else %}
+            <a href="?page={{ i }}" class="page-btn">{{ i }}</a>
+        {% endif %}
+    {% endfor %}
+    
+    {% if customers.has_next %}
+        <a href="?page={{ customers.next_page_number }}" class="page-btn">&raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<script>
+// Search functionality
+document.getElementById('customerSearch')?.addEventListener('keyup', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#customersTable tbody tr');
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+});
+
+// Filter by membership
+document.getElementById('membershipFilter')?.addEventListener('change', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#customersTable tbody tr');
+    rows.forEach(row => {
+        if (!filter) {
+            row.style.display = '';
+            return;
+        }
+        const membershipCell = row.cells[6];
+        const membership = membershipCell.textContent.toLowerCase();
+        row.style.display = membership.includes(filter) ? '' : 'none';
+    });
+});
+
+// Export functionality
+document.getElementById('exportCustomers')?.addEventListener('click', function() {
+    window.location.href = "{% url 'customers:export_customers' %}";
+});
+</script>
+{% endblock %}

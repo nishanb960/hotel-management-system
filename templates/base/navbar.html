@@ -1,0 +1,65 @@
+{% load static %}
+<nav class="navbar" id="navbar">
+    <div class="navbar-left">
+        <button class="icon-btn" id="mobileToggleBtn" aria-label="Toggle mobile menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <button class="icon-btn" id="sidebarToggleBtn" aria-label="Toggle sidebar">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="globalSearch" placeholder="Search bookings, rooms, customers...">
+            <kbd class="search-shortcut">Ctrl+K</kbd>
+        </div>
+    </div>
+    
+    <div class="navbar-right">
+        <!-- Notifications -->
+        <div class="dropdown">
+            <button class="icon-btn" id="notificationsBtn" aria-label="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="notification-dot" id="notificationDot" style="display: none;"></span>
+            </button>
+            <div class="dropdown-menu" id="notificationsDropdown">
+                <div class="dropdown-header">
+                    <span>Notifications</span>
+                    <button id="markAllRead" class="dropdown-header-btn">Mark all read</button>
+                </div>
+                <div id="notificationsList">
+                    <div class="dropdown-item text-center text-muted">Loading...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- User Menu -->
+        <div class="dropdown">
+            <button class="user-menu-btn" id="userMenuBtn">
+                <div class="avatar sm">
+                    {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}">
+                    {% else %}
+                        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                    {% endif %}
+                </div>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="dropdown-menu" id="userDropdown">
+                <a href="{% url 'accounts:profile' %}" class="dropdown-item">
+                    <i class="fas fa-user"></i> My Profile
+                </a>
+                <a href="{% url 'accounts:change_password' %}" class="dropdown-item">
+                    <i class="fas fa-key"></i> Change Password
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" id="darkModeToggle" class="dropdown-item">
+                    <i class="fas fa-moon"></i> Dark Mode
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="{% url 'accounts:logout' %}" class="dropdown-item danger">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>

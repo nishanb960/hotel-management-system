@@ -1,0 +1,30 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Delete Notification - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 2rem auto;">
+    <div class="card-body text-center">
+        <div class="mb-4">
+            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #ef4444;"></i>
+        </div>
+        
+        <h3>Delete Notification</h3>
+        <p class="text-muted">Are you sure you want to delete this notification?</p>
+        
+        <div class="notification-preview" style="background: var(--bg-light); padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+            <strong>{{ notification.title }}</strong>
+            <p class="text-muted" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ notification.message|truncatechars:100 }}</p>
+        </div>
+        
+        <form method="post" style="display: flex; gap: 1rem; justify-content: center;">
+            {% csrf_token %}
+            <a href="{% url 'notifications:notification_list' %}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Delete
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

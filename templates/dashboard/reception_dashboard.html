@@ -1,0 +1,205 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Reception Dashboard - The Dwarika's Hotel{% endblock %}
+
+{% block content %}
+<div class="reception-dashboard">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+        <h1>Welcome, {{ request.user.get_full_name|default:request.user.username }}!</h1>
+        <p>Manage check-ins, check-outs, and guest services</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-grid-dashboard">
+        <div class="stat-card-dashboard">
+            <div class="stat-icon-wrapper">
+                <div>
+                    <div class="stat-number">{{ checkin_count|default:0 }}</div>
+                    <div class="stat-label">Today's Check-ins</div>
+                </div>
+                <div class="stat-icon checkin">
+                    <i class="fas fa-sign-in-alt"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card-dashboard">
+            <div class="stat-icon-wrapper">
+                <div>
+                    <div class="stat-number">{{ checkout_count|default:0 }}</div>
+                    <div class="stat-label">Today's Check-outs</div>
+                </div>
+                <div class="stat-icon checkout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card-dashboard">
+            <div class="stat-icon-wrapper">
+                <div>
+                    <div class="stat-number">{{ available_count|default:0 }}</div>
+                    <div class="stat-label">Available Rooms</div>
+                </div>
+                <div class="stat-icon rooms">
+                    <i class="fas fa-bed"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card-dashboard">
+            <div class="stat-icon-wrapper">
+                <div>
+                    <div class="stat-number">{{ pending_count|default:0 }}</div>
+                    <div class="stat-label">Pending Approvals</div>
+                </div>
+                <div class="stat-icon pending">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Tasks -->
+    <div class="dashboard-grid">
+        <!-- Today's Check-ins -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-sign-in-alt"></i> Today's Check-ins</h3>
+                <span class="badge badge-primary">{{ checkin_count|default:0 }}</span>
+            </div>
+            <div class="card-body">
+                {% for booking in today_checkins %}
+                <div class="task-item">
+                    <div class="task-info">
+                        <div class="task-guest">{{ booking.user.get_full_name|default:booking.user.username }}</div>
+                        <div class="task-room">Room #{{ booking.room.room_number }}</div>
+                        <div class="task-time">Check-in: {{ booking.check_in|date:"h:i A" }}</div>
+                    </div>
+                    <div class="task-actions">
+                        <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-check"></i> Process
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-calendar-check"></i>
+                    <p>No check-ins scheduled for today</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Today's Check-outs -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-sign-out-alt"></i> Today's Check-outs</h3>
+                <span class="badge badge-warning">{{ checkout_count|default:0 }}</span>
+            </div>
+            <div class="card-body">
+                {% for booking in today_checkouts %}
+                <div class="task-item">
+                    <div class="task-info">
+                        <div class="task-guest">{{ booking.user.get_full_name|default:booking.user.username }}</div>
+                        <div class="task-room">Room #{{ booking.room.room_number }}</div>
+                        <div class="task-time">Check-out: {{ booking.check_out|date:"h:i A" }}</div>
+                    </div>
+                    <div class="task-actions">
+                        <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-sm btn-success">
+                            <i class="fas fa-check"></i> Process
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-calendar-check"></i>
+                    <p>No check-outs scheduled for today</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Bookings -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-calendar-alt"></i> Upcoming Bookings</h3>
+            <a href="{% url 'bookings:booking_list' %}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Guest</th>
+                            <th>Room</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Nights</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in upcoming_bookings %}
+                        <tr>
+                            <td>{{ booking.user.get_full_name|default:booking.user.username }}</td>
+                            <td>Room #{{ booking.room.room_number }}</td>
+                            <td>{{ booking.check_in|date:"M d, Y" }}</td>
+                            <td>{{ booking.check_out|date:"M d, Y" }}</td>
+                            <td>{{ booking.check_in|timesince:booking.check_out }}</td>
+                            <td>
+                                <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No upcoming bookings</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Status -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-bed"></i> Room Status</h3>
+            <span class="badge badge-primary">{{ all_rooms.count }} Total Rooms</span>
+        </div>
+        <div class="card-body">
+            <div class="room-status-grid">
+                <div class="room-status-item available">
+                    <div class="status-dot"></div>
+                    <div class="status-info">
+                        <span class="status-label">Available</span>
+                        <span class="status-count">{{ available_count|default:0 }}</span>
+                    </div>
+                </div>
+                <div class="room-status-item occupied">
+                    <div class="status-dot"></div>
+                    <div class="status-info">
+                        <span class="status-label">Occupied</span>
+                        <span class="status-count">{{ occupied_rooms.count|default:0 }}</span>
+                    </div>
+                </div>
+                <div class="room-status-item maintenance">
+                    <div class="status-dot"></div>
+                    <div class="status-info">
+                        <span class="status-label">Maintenance</span>
+                        <span class="status-count">{{ maintenance_rooms.count|default:0 }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,56 @@
+
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Delete Staff - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6 mx-auto">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Delete Staff Member</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>Warning!</strong> You are about to delete this staff member. This action cannot be undone.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p><strong>Username:</strong> {{ staff.username }}</p>
+                        <p><strong>Email:</strong> {{ staff.email }}</p>
+                        <p><strong>Full Name:</strong> {{ staff.first_name }} {{ staff.last_name }}</p>
+                        <p><strong>Role:</strong> 
+                            {% if staff.is_superuser %}Administrator
+                            {% elif staff.groups.all %}
+                                {% for group in staff.groups.all %}
+                                    {{ group.name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            {% else %}Staff{% endif %}
+                        </p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge {% if staff.is_active %}bg-success{% else %}bg-danger{% endif %}">
+                                {% if staff.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Confirm Delete
+                            </button>
+                            <a href="{% url 'staff:staff_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

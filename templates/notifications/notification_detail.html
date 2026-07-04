@@ -1,0 +1,58 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ notification.title }} - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">{{ notification.title }}</h1>
+        <p class="page-subtitle">{{ notification.created_at|date:"F d, Y H:i" }}</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'notifications:notification_list' %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        {% if not notification.is_read %}
+        <a href="{% url 'notifications:mark_as_read' notification.id %}?next={% url 'notifications:notification_detail' notification.id %}" class="btn btn-primary">
+            <i class="fas fa-check"></i> Mark as Read
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="notification-detail">
+            <div class="notification-meta">
+                <span class="badge badge-{{ notification.notification_type }}">
+                    {{ notification.get_notification_type_display }}
+                </span>
+                <span class="text-muted">
+                    <i class="far fa-clock"></i> {{ notification.created_at|timesince }} ago
+                </span>
+            </div>
+            
+            <div class="notification-content mt-4">
+                <p>{{ notification.message|linebreaks }}</p>
+            </div>
+            
+            {% if notification.link %}
+            <div class="mt-4">
+                <a href="{{ notification.link }}" class="btn btn-primary" target="_blank">
+                    <i class="fas fa-external-link-alt"></i> View Related
+                </a>
+            </div>
+            {% endif %}
+            
+            <div class="mt-4 pt-4 border-top">
+                <a href="{% url 'notifications:delete_notification' notification.id %}" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Delete
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

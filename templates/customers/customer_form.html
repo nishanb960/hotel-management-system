@@ -1,0 +1,187 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{% if customer %}Edit Customer{% else %}Add New Customer{% endif %} - Grand HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <div class="breadcrumb">
+            <a href="{% url 'dashboard:admin_dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="{% url 'customers:customer_list' %}">Customers</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">{% if customer %}Edit Customer{% else %}New Customer{% endif %}</span>
+        </div>
+        <h1 class="page-title">{% if customer %}Edit Customer{% else %}Add New Customer{% endif %}</h1>
+        <p class="page-subtitle">{% if customer %}Update customer information{% else %}Register a new guest in the system{% endif %}</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">
+            <i class="fas fa-user-circle"></i> 
+            {% if customer %}Customer Information{% else %}Registration Form{% endif %}
+        </span>
+    </div>
+    
+    <form method="post" enctype="multipart/form-data" id="customerForm">
+        {% csrf_token %}
+        
+        <div class="card-body">
+            <!-- Personal Information Section -->
+            <div class="form-section">
+                <div class="form-section-title">Personal Information</div>
+                <div class="form-row form-row-2">
+                    <div class="form-group">
+                        <label class="form-label required">First Name</label>
+                        <input type="text" name="first_name" class="form-control" value="{{ customer.user.first_name|default:'' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" value="{{ customer.user.last_name|default:'' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">Email Address</label>
+                        <input type="email" name="email" class="form-control" value="{{ customer.user.email|default:'' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">Phone Number</label>
+                        <input type="tel" name="phone" class="form-control" value="{{ customer.phone|default:'' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Alternate Phone</label>
+                        <input type="tel" name="alternate_phone" class="form-control" value="{{ customer.alternate_phone|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date of Birth</label>
+                        <input type="date" name="date_of_birth" class="form-control" value="{{ customer.date_of_birth|default:'' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Address Information Section -->
+            <div class="form-section">
+                <div class="form-section-title">Address Information</div>
+                <div class="form-group">
+                    <label class="form-label">Street Address</label>
+                    <textarea name="address" class="form-control" rows="2">{{ customer.address|default:'' }}</textarea>
+                </div>
+                <div class="form-row form-row-3">
+                    <div class="form-group">
+                        <label class="form-label">City</label>
+                        <input type="text" name="city" class="form-control" value="{{ customer.city|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">State/Province</label>
+                        <input type="text" name="state" class="form-control" value="{{ customer.state|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Postal Code</label>
+                        <input type="text" name="postal_code" class="form-control" value="{{ customer.postal_code|default:'' }}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Country</label>
+                    <select name="country" class="form-control">
+                        <option value="USA" {% if customer.country == 'USA' %}selected{% endif %}>United States</option>
+                        <option value="UK" {% if customer.country == 'UK' %}selected{% endif %}>United Kingdom</option>
+                        <option value="Canada" {% if customer.country == 'Canada' %}selected{% endif %}>Canada</option>
+                        <option value="Australia" {% if customer.country == 'Australia' %}selected{% endif %}>Australia</option>
+                        <option value="India" {% if customer.country == 'India' %}selected{% endif %}>India</option>
+                        <option value="Nepal" {% if customer.country == 'Nepal' %}selected{% endif %}>Nepal</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Identification Section -->
+            <div class="form-section">
+                <div class="form-section-title">Identification</div>
+                <div class="form-row form-row-2">
+                    <div class="form-group">
+                        <label class="form-label required">ID Proof Type</label>
+                        <select name="id_proof_type" class="form-control" required>
+                            <option value="">Select ID Type</option>
+                            <option value="passport" {% if customer.id_proof_type == 'passport' %}selected{% endif %}>Passport</option>
+                            <option value="id_card" {% if customer.id_proof_type == 'id_card' %}selected{% endif %}>National ID Card</option>
+                            <option value="driving_license" {% if customer.id_proof_type == 'driving_license' %}selected{% endif %}>Driving License</option>
+                            <option value="voter_id" {% if customer.id_proof_type == 'voter_id' %}selected{% endif %}>Voter ID</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">ID Proof Number</label>
+                        <input type="text" name="id_proof_number" class="form-control" value="{{ customer.id_proof_number|default:'' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ID Proof Image</label>
+                        <input type="file" name="id_proof_image" class="form-control" accept="image/*">
+                        <div class="form-text">Upload scanned copy of ID proof (JPG, PNG, PDF)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Preferences Section -->
+            <div class="form-section">
+                <div class="form-section-title">Preferences & Notes</div>
+                <div class="form-group">
+                    <label class="form-label">Room Preferences</label>
+                    <textarea name="preferences" class="form-control" rows="2" placeholder="e.g., Non-smoking, High floor, Ocean view...">{{ customer.preferences|default:'' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Special Notes</label>
+                    <textarea name="special_notes" class="form-control" rows="2" placeholder="Any special requirements or notes...">{{ customer.special_notes|default:'' }}</textarea>
+                </div>
+            </div>
+            
+            <!-- Account Settings Section (for new customers) -->
+            {% if not customer %}
+            <div class="form-section">
+                <div class="form-section-title">Account Settings</div>
+                <div class="form-row form-row-2">
+                    <div class="form-group">
+                        <label class="form-label required">Username</label>
+                        <input type="text" name="username" class="form-control" required>
+                        <div class="form-text">Used for login</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">Confirm Password</label>
+                        <input type="password" name="confirm_password" class="form-control" required>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Status Section -->
+            <div class="form-section">
+                <div class="form-section-title">Status</div>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="is_active" {% if customer.is_active or not customer %}checked{% endif %}>
+                        Active Customer
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="is_verified" {% if customer.is_verified %}checked{% endif %}>
+                        Verified ID
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-footer">
+            <div class="flex gap-2 justify-end">
+                <a href="{% url 'customers:customer_list' %}" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> {% if customer %}Update Customer{% else %}Create Customer{% endif %}
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

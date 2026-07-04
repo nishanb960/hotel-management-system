@@ -1,0 +1,145 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Make Payment - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <div class="breadcrumb">
+            <a href="{% url 'dashboard:redirect' %}">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="{% url 'bookings:booking_list' %}">Bookings</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="{% url 'bookings:booking_detail' booking.id %}">Booking {{ booking.booking_id }}</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">Make Payment</span>
+        </div>
+        <h1 class="page-title">Make Payment</h1>
+        <p class="page-subtitle">Complete your booking payment</p>
+    </div>
+</div>
+
+<div class="grid grid-2 gap-grid">
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Booking Summary</span>
+        </div>
+        <div class="card-body">
+            <div class="info-list">
+                <div class="info-row">
+                    <span class="info-label">Booking ID</span>
+                    <span class="info-value font-mono">{{ booking.booking_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Room</span>
+                    <span class="info-value">{{ booking.room.room_number }} - {{ booking.room.get_room_type_display }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Check In</span>
+                    <span class="info-value">{{ booking.check_in|date:"F d, Y" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Check Out</span>
+                    <span class="info-value">{{ booking.check_out|date:"F d, Y" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Nights</span>
+                    <span class="info-value">{{ booking.nights }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Total Amount</span>
+                    <span class="info-value price">रु {{ booking.total_price }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Advance Paid</span>
+                    <span class="info-value">रु {{ booking.advance_payment }}</span>
+                </div>
+                <div class="info-row total">
+                    <span class="info-label">Amount Due</span>
+                    <span class="info-value price">रु {{ booking.pending_amount }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Payment Details</span>
+        </div>
+        <form method="post" id="paymentForm">
+            {% csrf_token %}
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label required">Amount to Pay</label>
+                    <input type="number" name="amount" id="id_amount" class="form-control" 
+                           value="{{ booking.pending_amount }}" step="0.01" required>
+                    <div class="form-text">Pending amount: रु {{ booking.pending_amount }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label required">Payment Method</label>
+                    <select name="payment_method" class="form-control" required>
+                        <option value="cash">💵 Cash (Pay at Hotel)</option>
+                        <option value="card">💳 Credit/Debit Card (Pay at Hotel)</option>
+                        <option value="bank_transfer">🏦 Bank Transfer</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea name="notes" class="form-control" rows="3" 
+                              placeholder="Any special requests or notes..."></textarea>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary" id="submitPaymentBtn">
+                    <i class="fas fa-check-circle"></i> Confirm Payment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('submitPaymentBtn').addEventListener('click', function(e) {
+    const amount = document.querySelector('#id_amount').value;
+    const pendingAmount = {{ booking.pending_amount }};
+    
+    if (parseFloat(amount) > pendingAmount) {
+        e.preventDefault();
+        alert('Amount cannot exceed pending amount of रु ' + pendingAmount);
+        return false;
+    }
+    if (parseFloat(amount) <= 0) {
+        e.preventDefault();
+        alert('Please enter a valid amount');
+        return false;
+    }
+    
+    // Show confirmation
+    if (!confirm(`Confirm payment of रु ${amount}?`)) {
+        e.preventDefault();
+        return false;
+    }
+});
+</script>
+
+<style>
+.price {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.info-row.total {
+    border-top: 2px solid var(--border);
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+}
+</style>
+{% endblock %}

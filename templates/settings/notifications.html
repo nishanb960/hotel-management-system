@@ -1,0 +1,73 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Notification Settings - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">Notification Settings</h1>
+        <p class="page-subtitle">Manage how you receive notifications</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'settings:settings' %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <div class="form-check">
+                    {{ form.email_notifications }}
+                    <label class="form-check-label" for="{{ form.email_notifications.id_for_label }}">
+                        Email Notifications
+                    </label>
+                </div>
+                <small class="text-muted">Receive notifications via email</small>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-check">
+                    {{ form.booking_updates }}
+                    <label class="form-check-label" for="{{ form.booking_updates.id_for_label }}">
+                        Booking Updates
+                    </label>
+                </div>
+                <small class="text-muted">Get updates about your bookings</small>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-check">
+                    {{ form.promotional_emails }}
+                    <label class="form-check-label" for="{{ form.promotional_emails.id_for_label }}">
+                        Promotional Emails
+                    </label>
+                </div>
+                <small class="text-muted">Receive special offers and promotions</small>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-check">
+                    {{ form.sms_notifications }}
+                    <label class="form-check-label" for="{{ form.sms_notifications.id_for_label }}">
+                        SMS Notifications
+                    </label>
+                </div>
+                <small class="text-muted">Get SMS alerts on your phone</small>
+            </div>
+            
+            <div class="form-actions" style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <a href="{% url 'settings:settings' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

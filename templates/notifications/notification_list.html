@@ -1,0 +1,141 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Notifications - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">Notifications</h1>
+        <p class="page-subtitle">
+            {% if total_count > 0 %}
+                {{ total_count }} notifications ({{ unread_count }} unread)
+            {% else %}
+                No notifications
+            {% endif %}
+        </p>
+    </div>
+    <div class="page-header-actions">
+        {% if unread_count > 0 %}
+        <a href="{% url 'notifications:mark_all_as_read' %}" class="btn btn-primary">
+            <i class="fas fa-check-double"></i> Mark All Read
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="flex gap-2" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{% url 'notifications:notification_list' %}" 
+               class="btn btn-{% if not status_filter %}primary{% else %}outline{% endif %} btn-sm">
+                All
+            </a>
+            <a href="{% url 'notifications:notification_list' %}?status=unread" 
+               class="btn btn-{% if status_filter == 'unread' %}primary{% else %}outline{% endif %} btn-sm">
+                <i class="fas fa-envelope"></i> Unread
+            </a>
+            <a href="{% url 'notifications:notification_list' %}?status=read" 
+               class="btn btn-{% if status_filter == 'read' %}primary{% else %}outline{% endif %} btn-sm">
+                <i class="fas fa-envelope-open"></i> Read
+            </a>
+            
+            <div style="margin-left: auto;">
+                <form method="get" class="flex gap-2" style="display: flex; gap: 0.5rem;">
+                    <input type="text" name="search" placeholder="Search notifications..." 
+                           value="{{ search_query }}" class="form-control" style="width: 250px;">
+                    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                    {% if search_query %}
+                    <a href="{% url 'notifications:notification_list' %}" class="btn btn-outline btn-sm">Clear</a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications List -->
+<div class="card">
+    <div class="card-body">
+        {% if notifications %}
+            <div class="notification-list">
+                {% for notification in notifications %}
+                <div class="notification-item {% if not notification.is_read %}unread{% endif %}" 
+                     onclick="window.location.href='{% url 'notifications:notification_detail' notification.id %}'">
+                    <div class="notification-icon">
+                        {% if notification.notification_type == 'booking' %}
+                            <i class="fas fa-calendar-check" style="color: #3b82f6;"></i>
+                        {% elif notification.notification_type == 'payment' %}
+                            <i class="fas fa-credit-card" style="color: #10b981;"></i>
+                        {% elif notification.notification_type == 'promotion' %}
+                            <i class="fas fa-gift" style="color: #f59e0b;"></i>
+                        {% elif notification.notification_type == 'reminder' %}
+                            <i class="fas fa-clock" style="color: #ef4444;"></i>
+                        {% else %}
+                            <i class="fas fa-bell" style="color: #667eea;"></i>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="notification-content">
+                        <div class="notification-header">
+                            <span class="notification-title">{{ notification.title }}</span>
+                            {% if not notification.is_read %}
+                            <span class="badge badge-primary">New</span>
+                            {% endif %}
+                            <span class="notification-time">{{ notification.created_at|timesince }} ago</span>
+                        </div>
+                        <div class="notification-message">{{ notification.message|truncatechars:150 }}</div>
+                    </div>
+                    
+                    <div class="notification-actions">
+                        <a href="{% url 'notifications:mark_as_read' notification.id %}?next={{ request.path }}" 
+                           class="btn btn-sm btn-outline" onclick="event.stopPropagation();">
+                            <i class="fas fa-check"></i>
+                        </a>
+                        <a href="{% url 'notifications:delete_notification' notification.id %}" 
+                           class="btn btn-sm btn-danger" onclick="event.stopPropagation();">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if notifications.has_other_pages %}
+            <div class="pagination mt-4">
+                <span class="step-links">
+                    {% if notifications.has_previous %}
+                        <a href="?page=1{% if status_filter %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">&laquo; First</a>
+                        <a href="?page={{ notifications.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">Previous</a>
+                    {% endif %}
+                    
+                    <span class="current">
+                        Page {{ notifications.number }} of {{ notifications.paginator.num_pages }}
+                    </span>
+                    
+                    {% if notifications.has_next %}
+                        <a href="?page={{ notifications.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">Next</a>
+                        <a href="?page={{ notifications.paginator.num_pages }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">Last &raquo;</a>
+                    {% endif %}
+                </span>
+            </div>
+            {% endif %}
+            
+        {% else %}
+            <div class="empty-state text-center py-4">
+                <i class="fas fa-bell" style="font-size: 3rem; color: #d1d5db;"></i>
+                <p class="mt-2 text-muted">No notifications found</p>
+                {% if search_query or status_filter %}
+                <a href="{% url 'notifications:notification_list' %}" class="btn btn-primary btn-sm mt-2">
+                    <i class="fas fa-arrow-left"></i> Clear Filters
+                </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Reports Dashboard - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">Reports Dashboard</h1>
+        <p class="page-subtitle">Comprehensive insights and analytics</p>
+    </div>
+</div>
+
+<div class="grid grid-4 gap-grid mb-4">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(102,126,234,0.1); color: #667eea;">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value">रु {{ total_revenue|floatformat:0 }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(16,185,129,0.1); color: #10b981;">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="stat-label">Monthly Revenue</div>
+        <div class="stat-value">रु {{ monthly_revenue|floatformat:0 }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(245,158,11,0.1); color: #f59e0b;">
+            <i class="fas fa-bed"></i>
+        </div>
+        <div class="stat-label">Occupancy Rate</div>
+        <div class="stat-value">{{ occupancy_rate }}%</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(239,68,68,0.1); color: #ef4444;">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-label">Total Customers</div>
+        <div class="stat-value">{{ total_customers }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Quick Reports</span>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-4 gap-grid">
+            <a href="{% url 'reports:revenue_report' %}" class="report-link">
+                <i class="fas fa-chart-line"></i>
+                <span>Revenue Report</span>
+            </a>
+            <a href="{% url 'reports:occupancy_report' %}" class="report-link">
+                <i class="fas fa-bed"></i>
+                <span>Occupancy Report</span>
+            </a>
+            <a href="{% url 'reports:booking_report' %}" class="report-link">
+                <i class="fas fa-calendar-check"></i>
+                <span>Booking Report</span>
+            </a>
+            <a href="{% url 'reports:customer_report' %}" class="report-link">
+                <i class="fas fa-users"></i>
+                <span>Customer Report</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

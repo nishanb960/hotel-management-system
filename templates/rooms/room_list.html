@@ -1,0 +1,381 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Rooms - The Dwarika's Hotel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">Rooms</h1>
+        <p class="page-subtitle">Browse all available rooms ({{ total_rooms|default:0 }} total)</p>
+    </div>
+    <div class="page-header-actions">
+        {% if user.is_superuser %}
+        <a href="{% url 'rooms:room_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Room
+        </a>
+        {% endif %}
+        <a href="{% url 'dashboard:redirect' %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filters-bar">
+    <div class="filter-group">
+        <label>Status</label>
+        <select class="filter-select" id="statusFilter" onchange="applyFilters()">
+            <option value="">All Status</option>
+            {% for status_code, status_name in status_choices %}
+            <option value="{{ status_code }}" {% if status == status_code %}selected{% endif %}>
+                {{ status_name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="filter-divider"></div>
+    
+    <div class="filter-group">
+        <label>Type</label>
+        <select class="filter-select" id="typeFilter" onchange="applyFilters()">
+            <option value="">All Types</option>
+            {% for type_code, type_name in room_types %}
+            <option value="{{ type_code }}" {% if room_type == type_code %}selected{% endif %}>
+                {{ type_name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="filter-divider"></div>
+    
+    <div class="filter-group">
+        <label>Min Price</label>
+        <input type="number" class="filter-select" id="minPrice" value="{{ min_price }}" placeholder="0" style="width: 80px;">
+    </div>
+    
+    <div class="filter-group">
+        <label>Max Price</label>
+        <input type="number" class="filter-select" id="maxPrice" value="{{ max_price }}" placeholder="99999" style="width: 80px;">
+    </div>
+    
+    <div class="filter-divider"></div>
+    
+    <div class="filter-search">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search rooms..." id="searchInput" value="{{ search_query }}">
+        <button class="btn btn-sm btn-primary" onclick="applyFilters()">Search</button>
+    </div>
+</div>
+
+<!-- Rooms Grid -->
+<div class="rooms-grid">
+    {% for room in rooms %}
+    <div class="room-card" onclick="location.href='{% url 'rooms:room_detail' room.id %}'">
+        <div class="room-card-image">
+            {% if room.main_image %}
+            <img src="{{ room.main_image.url }}" alt="Room {{ room.room_number }}">
+            {% else %}
+            <div class="room-image-placeholder">
+                <i class="fas fa-bed"></i>
+            </div>
+            {% endif %}
+            <div class="room-status-badge status-{{ room.status }}">
+                {{ room.get_status_display }}
+            </div>
+        </div>
+        <div class="room-card-body">
+            <div class="room-number">Room #{{ room.room_number }}</div>
+            <div class="room-name">{{ room.get_room_type_display }}</div>
+            <div class="room-price">रु {{ room.price_per_night|floatformat:0 }} <span>/ night</span></div>
+            <div class="room-amenities">
+                <span class="amenity-tag"><i class="fas fa-users"></i> {{ room.capacity }} guests</span>
+                <span class="amenity-tag"><i class="fas fa-layer-group"></i> Floor {{ room.floor }}</span>
+                {% if room.has_ac %}
+                <span class="amenity-tag"><i class="fas fa-snowflake"></i> AC</span>
+                {% endif %}
+                {% if room.has_wifi %}
+                <span class="amenity-tag"><i class="fas fa-wifi"></i> WiFi</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="room-card-footer">
+            <span class="room-status-text status-{{ room.status }}">
+                <i class="fas fa-circle"></i> {{ room.get_status_display }}
+            </span>
+            <a href="{% url 'rooms:room_detail' room.id %}" class="btn btn-sm btn-outline">View Details</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="grid-column: 1 / -1;">
+        <i class="fas fa-bed" style="font-size: 3rem; color: var(--text-muted); opacity: 0.3;"></i>
+        <p>No rooms found</p>
+        {% if user.is_superuser %}
+        <a href="{% url 'rooms:room_create' %}" class="btn btn-primary">Add Room</a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if rooms.has_other_pages %}
+<div class="pagination">
+    {% if rooms.has_previous %}
+    <a href="?page=1{% if status %}&status={{ status }}{% endif %}{% if room_type %}&type={{ room_type }}{% endif %}" class="page-btn">&laquo; First</a>
+    <a href="?page={{ rooms.previous_page_number }}{% if status %}&status={{ status }}{% endif %}{% if room_type %}&type={{ room_type }}{% endif %}" class="page-btn">Previous</a>
+    {% endif %}
+    
+    <span class="page-btn active">{{ rooms.number }}</span>
+    
+    {% if rooms.has_next %}
+    <a href="?page={{ rooms.next_page_number }}{% if status %}&status={{ status }}{% endif %}{% if room_type %}&type={{ room_type }}{% endif %}" class="page-btn">Next</a>
+    <a href="?page={{ rooms.paginator.num_pages }}{% if status %}&status={{ status }}{% endif %}{% if room_type %}&type={{ room_type }}{% endif %}" class="page-btn">Last &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<style>
+.rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.room-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.room-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--secondary);
+}
+
+.room-card-image {
+    height: 200px;
+    position: relative;
+    background: var(--bg-elevated);
+    overflow: hidden;
+}
+.room-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.room-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: var(--text-muted);
+}
+
+.room-status-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: white;
+}
+.status-available { background: var(--success); }
+.status-occupied { background: var(--warning); }
+.status-maintenance { background: var(--danger); }
+.status-booked { background: var(--info); }
+.status-cleaning { background: var(--primary); }
+
+.room-card-body { padding: 1rem; }
+.room-number {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--secondary);
+}
+.room-name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin: 0.25rem 0;
+}
+.room-price {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--primary);
+}
+.room-price span {
+    font-size: 0.8rem;
+    font-family: var(--font-body);
+    color: var(--text-muted);
+}
+.room-amenities {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+}
+.amenity-tag {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+}
+
+.room-card-footer {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.room-status-text {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+.room-status-text.status-available { color: var(--success); }
+.room-status-text.status-occupied { color: var(--warning); }
+.room-status-text.status-maintenance { color: var(--danger); }
+.room-status-text.status-booked { color: var(--info); }
+.room-status-text.status-cleaning { color: var(--primary); }
+.room-status-text i { font-size: 0.5rem; margin-right: 0.3rem; }
+
+.filters-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1.5rem;
+}
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.filter-group label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.filter-select {
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    font-size: 0.8rem;
+    font-family: var(--font-body);
+}
+.filter-divider {
+    width: 1px;
+    height: 28px;
+    background: var(--border);
+}
+.filter-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 200px;
+}
+.filter-search input {
+    flex: 1;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    font-family: var(--font-body);
+}
+.filter-search input:focus {
+    outline: none;
+    border-color: var(--secondary);
+}
+
+.pagination {
+    display: flex;
+    gap: 0.25rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+}
+.page-btn {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+.page-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+.page-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+}
+.empty-state p {
+    color: var(--text-muted);
+    margin: 1rem 0;
+}
+
+@media (max-width: 768px) {
+    .filters-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filter-divider { display: none; }
+    .filter-search { min-width: auto; }
+    .rooms-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+function applyFilters() {
+    const status = document.getElementById('statusFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const minPrice = document.getElementById('minPrice').value;
+    const maxPrice = document.getElementById('maxPrice').value;
+    const search = document.getElementById('searchInput').value;
+    
+    let url = '?';
+    if (status) url += `status=${status}&`;
+    if (type) url += `type=${type}&`;
+    if (minPrice) url += `min_price=${minPrice}&`;
+    if (maxPrice) url += `max_price=${maxPrice}&`;
+    if (search) url += `search=${search}&`;
+    
+    window.location.href = url;
+}
+
+// Search on Enter key
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        applyFilters();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Invoice {{ booking.booking_id }} - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="invoice-page">
+    <div class="invoice-doc">
+        <div class="invoice-top">
+            <div>
+                <div class="invoice-hotel-name">The Dwarika's Hotel</div>
+                <div class="invoice-hotel-address">
+                    Kathmandu, Nepal<br>
+                    Tel: +977 1-1234567<br>
+                    Email: reservations@dwarika.com
+                </div>
+            </div>
+            <div class="text-right">
+                <div class="invoice-meta-title">INVOICE</div>
+                <div class="invoice-number-big">{{ booking.booking_id }}</div>
+                <div class="invoice-date-row">Date: {% now "F d, Y" %}</div>
+            </div>
+        </div>
+        
+        <div class="invoice-parties-section">
+            <div>
+                <div class="invoice-party-label">BILL TO</div>
+                <div class="invoice-party-name">{{ booking.user.get_full_name }}</div>
+                <div class="invoice-party-detail">
+                    {{ booking.user.email }}<br>
+                    {{ booking.user.phone|default:"N/A" }}
+                </div>
+            </div>
+            <div>
+                <div class="invoice-party-label">BOOKING DETAILS</div>
+                <div class="invoice-party-detail">
+                    Booking ID: {{ booking.booking_id }}<br>
+                    Booking Date: {{ booking.created_at|date:"F d, Y" }}<br>
+                    Status: {{ booking.get_status_display }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="invoice-items-section">
+            <div class="invoice-items-title">INVOICE ITEMS</div>
+            <table class="invoice-items-table">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Nights</th>
+                        <th>Rate/Night</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Room {{ booking.room.room_number }} - {{ booking.room.get_room_type_display }}</td>
+                        <td class="text-center">{{ booking.nights }}</td>
+                        <td class="text-right">रु {{ booking.room.price_per_night }}</td>
+                        <td class="text-right">रु {{ booking.total_price }}</td>
+                    </tr>
+                    {% if booking.special_requests %}
+                    <tr>
+                        <td colspan="3">Special Requests: {{ booking.special_requests }}</td>
+                        <td class="text-right">रु 0</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="invoice-totals">
+            <div class="invoice-total-row">
+                <span class="lbl">Subtotal</span>
+                <span class="amt">रु {{ booking.total_price }}</span>
+            </div>
+            <div class="invoice-total-row">
+                <span class="lbl">Tax (13%)</span>
+                <span class="amt">रु {% widthratio booking.total_price 100 13 %}</span>
+            </div>
+            <div class="invoice-total-row grand">
+                <span class="lbl">Grand Total</span>
+                <span class="amt">रु {% widthratio booking.total_price 100 113 %}</span>
+            </div>
+        </div>
+        
+        <div class="invoice-footer-bar">
+            <div class="invoice-paid-stamp">
+                <div class="invoice-stamp-circle">
+                    {% if booking.advance_payment >= booking.total_price %}PAID{% else %}PARTIAL{% endif %}
+                </div>
+                <div>
+                    Amount Paid: रु {{ booking.advance_payment }}<br>
+                    Balance Due: रु {{ booking.pending_amount }}
+                </div>
+            </div>
+            <div>
+                <button class="btn btn-outline" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Invoice
+                </button>
+                <button class="btn btn-primary" onclick="downloadInvoice()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadInvoice() {
+    window.location.href = "{% url 'bookings:generate_invoice' booking.id %}";
+}
+</script>
+
+<style media="print">
+    .navbar, .sidebar, .page-header-actions, .invoice-footer-bar, .site-footer {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    .invoice-doc {
+        border: none;
+        box-shadow: none;
+    }
+</style>
+{% endblock %}

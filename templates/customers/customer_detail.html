@@ -1,0 +1,181 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ customer.full_name }} - Customer Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <div class="breadcrumb">
+            <a href="{% url 'dashboard:admin_dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="{% url 'customers:customer_list' %}">Customers</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">{{ customer.full_name }}</span>
+        </div>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'customers:customer_edit' customer.id %}" class="btn btn-outline">Edit</a>
+        <a href="{% url 'bookings:booking_create' %}?customer={{ customer.id }}" class="btn btn-primary">New Booking</a>
+    </div>
+</div>
+
+<!-- Customer Header -->
+<div class="customer-header-card">
+    <div class="avatar xl">
+        {% if customer.user.profile_picture %}
+            <img src="{{ customer.user.profile_picture.url }}" alt="{{ customer.full_name }}">
+        {% else %}
+            {{ customer.full_name|slice:":1" }}
+        {% endif %}
+    </div>
+    <div class="customer-header-info flex-1">
+        <div class="flex items-center gap-2 flex-wrap">
+            <h2>{{ customer.full_name }}</h2>
+            <span class="badge badge-primary">{{ customer.get_membership_type_display }}</span>
+            {% if customer.is_active %}
+            <span class="badge badge-success">Active</span>
+            {% endif %}
+        </div>
+        <div class="customer-header-meta">
+            <span class="customer-meta-item">
+                <i class="fas fa-envelope"></i> {{ customer.email }}
+            </span>
+            <span class="customer-meta-item">
+                <i class="fas fa-phone"></i> {{ customer.phone }}
+            </span>
+            <span class="customer-meta-item">
+                <i class="fas fa-calendar-alt"></i> Member since {{ customer.created_at|date:"M Y" }}
+            </span>
+            <span class="customer-meta-item">
+                <i class="fas fa-map-marker-alt"></i> {{ customer.city|default:customer.country }}
+            </span>
+        </div>
+        <div class="customer-stats-row">
+            <div class="customer-stat">
+                <span class="customer-stat-value">{{ total_bookings }}</span>
+                <span class="customer-stat-label">Total Stays</span>
+            </div>
+            <div class="customer-stat">
+                <span class="customer-stat-value">${{ total_spent|floatformat:0 }}</span>
+                <span class="customer-stat-label">Total Spent</span>
+            </div>
+            <div class="customer-stat">
+                <span class="customer-stat-value">{{ customer.membership_points }}</span>
+                <span class="customer-stat-label">Loyalty Pts</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs" data-tabs>
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="bookings">Bookings</button>
+    <button class="tab-btn" data-tab="payments">Payments</button>
+</div>
+
+<!-- Overview Tab -->
+<div data-tab-panel="overview" class="tab-panel active">
+    <div class="grid grid-2 gap-grid">
+        <div class="card">
+            <div class="card-header"><span class="card-title">Personal Details</span></div>
+            <div class="card-body">
+                <div class="info-list">
+                    <div class="info-row"><span class="info-label">Full Name</span><span class="info-value">{{ customer.full_name }}</span></div>
+                    <div class="info-row"><span class="info-label">Email</span><span class="info-value">{{ customer.email }}</span></div>
+                    <div class="info-row"><span class="info-label">Phone</span><span class="info-value">{{ customer.phone }}</span></div>
+                    <div class="info-row"><span class="info-label">Date of Birth</span><span class="info-value">{{ customer.date_of_birth|date:"F d, Y"|default:"Not provided" }}</span></div>
+                    <div class="info-row"><span class="info-label">ID Type</span><span class="info-value">{{ customer.get_id_proof_type_display }}</span></div>
+                    <div class="info-row"><span class="info-label">ID Number</span><span class="info-value">{{ customer.id_proof_number }}</span></div>
+                    <div class="info-row"><span class="info-label">Address</span><span class="info-value">{{ customer.address }}, {{ customer.city }}, {{ customer.country }}</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><span class="card-title">Preferences</span></div>
+            <div class="card-body">
+                <div class="info-list">
+                    <div class="info-row"><span class="info-label">Membership Tier</span><span class="info-value">{{ customer.get_membership_type_display }}</span></div>
+                    <div class="info-row"><span class="info-label">Loyalty Points</span><span class="info-value">{{ customer.membership_points }}</span></div>
+                    <div class="info-row"><span class="info-label">Total Spent</span><span class="info-value">${{ customer.total_spent|floatformat:0 }}</span></div>
+                    <div class="info-row"><span class="info-label">Room Preferences</span><span class="info-value">{{ customer.preferences|default:"None" }}</span></div>
+                    <div class="info-row"><span class="info-label">Special Notes</span><span class="info-value">{{ customer.special_notes|default:"None" }}</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bookings Tab -->
+<div data-tab-panel="bookings" class="tab-panel">
+    <div class="card">
+        <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr><th>Booking #</th><th>Room</th><th>Check-In</th><th>Check-Out</th><th>Nights</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td><span class="font-mono">{{ booking.booking_id }}</span></td>
+                        <td>{{ booking.room.room_number }} — {{ booking.room.get_room_type_display }}</td>
+                        <td>{{ booking.check_in|date:"M d, Y" }}</td>
+                        <td>{{ booking.check_out|date:"M d, Y" }}</td>
+                        <td>{{ booking.nights }}</td>
+                        <td class="font-mono">${{ booking.total_price }}</td>
+                        <td><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                        <td><a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-ghost btn-sm">View</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted">No bookings found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Payments Tab -->
+<div data-tab-panel="payments" class="tab-panel">
+    <div class="card">
+        <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr><th>Date</th><th>Booking</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                        <td><span class="font-mono">{{ payment.booking.booking_id }}</span></td>
+                        <td class="font-mono">${{ payment.amount }}</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                        <td><span class="badge badge-{{ payment.status }}">{{ payment.get_status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted">No payments recorded</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// Tab functionality
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const tabId = this.dataset.tab;
+        
+        // Remove active class from all tabs and panels
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        
+        // Add active class to current tab and panel
+        this.classList.add('active');
+        document.querySelector(`[data-tab-panel="${tabId}"]`).classList.add('active');
+    });
+});
+</script>
+{% endblock %}

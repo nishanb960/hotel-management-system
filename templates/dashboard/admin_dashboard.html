@@ -1,0 +1,636 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - The Dwarika's Hotel{% endblock %}
+
+{% block content %}
+<!-- Add this style block at the top of content -->
+<style>
+    /* Force override all styles */
+    .force-booking-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 14px !important;
+        padding: 18px 50px !important;
+        background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%) !important;
+        color: #FFFFFF !important;
+        font-size: 20px !important;
+        font-weight: 700 !important;
+        font-family: 'DM Sans', sans-serif !important;
+        border: none !important;
+        border-radius: 50px !important;
+        cursor: pointer !important;
+        box-shadow: 0 10px 35px rgba(79, 70, 229, 0.45) !important;
+        transition: all 0.3s ease !important;
+        letter-spacing: 0.5px !important;
+        text-transform: none !important;
+        line-height: 1 !important;
+        text-decoration: none !important;
+        width: auto !important;
+        min-width: 200px !important;
+        justify-content: center !important;
+    }
+    
+    .force-booking-btn:hover {
+        transform: translateY(-4px) scale(1.03) !important;
+        box-shadow: 0 15px 50px rgba(79, 70, 229, 0.55) !important;
+        color: #FFFFFF !important;
+        background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%) !important;
+    }
+    
+    .force-booking-btn i {
+        color: #FFFFFF !important;
+        font-size: 18px !important;
+    }
+    
+    .force-booking-btn .btn-icon-wrap {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 40px !important;
+        height: 40px !important;
+        background: rgba(255,255,255,0.2) !important;
+        border-radius: 50% !important;
+    }
+    
+    .force-booking-btn .btn-arrow {
+        transition: transform 0.3s ease !important;
+        display: inline-block !important;
+    }
+    
+    .force-booking-btn:hover .btn-arrow {
+        transform: translateX(5px) !important;
+    }
+</style>
+
+<div class="deliprop-dashboard">
+    <!-- ===== GREETING ===== -->
+    <div class="deliprop-greeting">
+        <h1>Hi, {{ request.user.get_full_name|default:request.user.username }}!</h1>
+        <p>Whole data about your business here.</p>
+    </div>
+    
+    <!-- ===== STATS ROW ===== -->
+    <div class="deliprop-stats">
+        <div class="deliprop-stat">
+            <div class="stat-number">{{ total_bookings|default:1839 }}</div>
+            <div class="stat-label">New Booking</div>
+        </div>
+        <div class="deliprop-stat">
+            <div class="stat-number">{{ available_rooms|default:837 }}</div>
+            <div class="stat-label">Available Room</div>
+        </div>
+        <div class="deliprop-stat">
+            <div class="stat-number">{{ today_checkins|default:148 }}</div>
+            <div class="stat-label">Check In</div>
+        </div>
+        <div class="deliprop-stat">
+            <div class="stat-number">{{ today_checkouts|default:82 }}</div>
+            <div class="stat-label">Check Out</div>
+        </div>
+    </div>
+    
+    <!-- ===== REVENUE + ACTIVITIES ===== -->
+    <div class="deliprop-grid">
+        <!-- Revenue Chart -->
+        <div class="deliprop-card">
+            <div class="deliprop-card-header">
+                <h3>Revenue Stat</h3>
+                <div class="card-header-right">
+                    <span class="revenue-period">June 2024</span>
+                    <span class="revenue-change positive">↑ 15.9%</span>
+                </div>
+            </div>
+            <div class="deliprop-card-body">
+                <div class="revenue-amount">
+                    <span class="currency">रु</span>
+                    <span class="amount">{{ today_revenue|default:48748.50|floatformat:0 }}</span>
+                </div>
+                
+                <!-- Chart Bars -->
+                <div class="revenue-chart-bars">
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-bar" style="height: 40%;"></div>
+                        <span class="chart-label">Sat</span>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-bar" style="height: 65%;"></div>
+                        <span class="chart-label">Sun</span>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-bar" style="height: 45%;"></div>
+                        <span class="chart-label">Mon</span>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-bar" style="height: 80%;"></div>
+                        <span class="chart-label">Tue</span>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-bar" style="height: 55%;"></div>
+                        <span class="chart-label">Wed</span>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-bar" style="height: 90%;"></div>
+                        <span class="chart-label">Thu</span>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-bar" style="height: 70%;"></div>
+                        <span class="chart-label">Fri</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activities -->
+        <div class="deliprop-card">
+            <div class="deliprop-card-header">
+                <h3>Recent activities</h3>
+                <a href="#" class="view-all-link">View All →</a>
+            </div>
+            <div class="deliprop-card-body activities-list">
+                {% for booking in recent_bookings|slice:":3" %}
+                <div class="activity-item">
+                    <div class="activity-avatar">
+                        {{ booking.user.get_full_name|first|upper|default:"G" }}
+                    </div>
+                    <div class="activity-details">
+                        <div class="activity-name">{{ booking.user.get_full_name|default:"Guest" }}</div>
+                        <div class="activity-action">Room #{{ booking.room.room_number }}, {{ booking.status|title }}</div>
+                        <div class="activity-time">{{ booking.created_at|timesince }} ago</div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="activity-item">
+                    <div class="activity-avatar">W</div>
+                    <div class="activity-details">
+                        <div class="activity-name">Wade Warren</div>
+                        <div class="activity-action">Room #2747, requested for a coffee and water</div>
+                        <div class="activity-time">2 hours ago</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-avatar">E</div>
+                    <div class="activity-details">
+                        <div class="activity-name">Esther Howard</div>
+                        <div class="activity-action">Room #3565, Book and manage conference</div>
+                        <div class="activity-time">5 hours ago</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-avatar">L</div>
+                    <div class="activity-details">
+                        <div class="activity-name">Leslie Alexander</div>
+                        <div class="activity-action">Room #3565, Book and manage conference</div>
+                        <div class="activity-time">8 hours ago</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- ===== BOOKINGS SECTION ===== -->
+    <div class="deliprop-card bookings-card">
+        <div class="deliprop-card-header">
+            <h3>My Current Bookings</h3>
+            <a href="{% url 'bookings:booking_list' %}" class="view-all-link">View All →</a>
+        </div>
+        <div class="deliprop-card-body">
+            {% if active_bookings %}
+                <!-- Show active bookings -->
+                <div class="booking-types">
+                    <div class="booking-type online">
+                        <div class="booking-number">{{ online_bookings|default:14839 }}</div>
+                        <div class="booking-type-label">
+                            <i class="fas fa-globe"></i> Online Booking
+                        </div>
+                    </div>
+                    <div class="booking-type offline">
+                        <div class="booking-number">{{ offline_bookings|default:6700 }}</div>
+                        <div class="booking-type-label">
+                            <i class="fas fa-building"></i> Offline Booking
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- ===== FORCED STYLED BUTTON ===== -->
+                <div style="text-align: center; padding: 50px 20px; background: #f8f9ff; border-radius: 16px; border: 2px dashed #c3cfe2;">
+                    <!-- Icon -->
+                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 90px; height: 90px; background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%); border-radius: 50%; margin-bottom: 20px; box-shadow: 0 15px 45px rgba(79, 70, 229, 0.3);">
+                        <i class="fas fa-calendar-plus" style="font-size: 40px; color: white;"></i>
+                    </div>
+                    
+                    <h3 style="font-size: 24px; font-weight: 700; color: #1E293B; margin-bottom: 10px;">No Active Bookings</h3>
+                    <p style="color: #64748B; font-size: 16px; max-width: 450px; margin: 0 auto 25px; line-height: 1.7;">
+                        Ready to experience luxury? Book your stay now and enjoy our premium services.
+                    </p>
+                    
+                    <!-- Features -->
+                    <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 30px;">
+                        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; background: white; border-radius: 20px; font-size: 13px; color: #334155; border: 1px solid #E2E8F0;">
+                            <i class="fas fa-wifi" style="color: #38BDF8;"></i> Free Wi-Fi
+                        </span>
+                        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; background: white; border-radius: 20px; font-size: 13px; color: #334155; border: 1px solid #E2E8F0;">
+                            <i class="fas fa-swimming-pool" style="color: #38BDF8;"></i> Pool
+                        </span>
+                        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; background: white; border-radius: 20px; font-size: 13px; color: #334155; border: 1px solid #E2E8F0;">
+                            <i class="fas fa-spa" style="color: #38BDF8;"></i> Spa
+                        </span>
+                        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; background: white; border-radius: 20px; font-size: 13px; color: #334155; border: 1px solid #E2E8F0;">
+                            <i class="fas fa-utensils" style="color: #38BDF8;"></i> Restaurant
+                        </span>
+                    </div>
+                    
+                    <!-- ===== THE BUTTON WITH FORCED STYLES ===== -->
+                    <a href="{% url 'bookings:booking_create' %}" class="force-booking-btn">
+                        <span class="btn-icon-wrap">
+                            <i class="fas fa-calendar-plus"></i>
+                        </span>
+                        <span>Make a Booking</span>
+                        <span class="btn-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </span>
+                    </a>
+                    
+                    <div style="margin-top: 15px;">
+                        <a href="{% url 'rooms:room_list' %}" style="
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 10px;
+                            padding: 16px 35px;
+                            background: transparent !important;
+                            color: #334155 !important;
+                            font-size: 16px;
+                            font-weight: 600;
+                            border: 2px solid #E2E8F0 !important;
+                            border-radius: 50px;
+                            text-decoration: none !important;
+                            cursor: pointer;
+                            transition: all 0.3s ease;
+                        "
+                        onmouseover="this.style.borderColor='#4F46E5'; this.style.color='#4F46E5'; this.style.transform='translateY(-3px)';"
+                        onmouseout="this.style.borderColor='#E2E8F0'; this.style.color='#334155'; this.style.transform='translateY(0)';">
+                            <i class="fas fa-bed" style="font-size: 16px;"></i>
+                            Browse Rooms
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* ============================================
+   DELIPROP STYLE DASHBOARD
+   ============================================ */
+.deliprop-dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* ===== GREETING ===== */
+.deliprop-greeting {
+    margin-bottom: 2rem;
+}
+.deliprop-greeting h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.deliprop-greeting p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+/* ===== STATS ===== */
+.deliprop-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.deliprop-stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+.deliprop-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--secondary);
+}
+
+.deliprop-stat .stat-number {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1;
+}
+.deliprop-stat .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+    font-weight: 500;
+}
+
+/* ===== GRID ===== */
+.deliprop-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* ===== CARDS ===== */
+.deliprop-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.deliprop-card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.deliprop-card-header h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.card-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.revenue-period {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.revenue-change {
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.15rem 0.6rem;
+    border-radius: 20px;
+}
+.revenue-change.positive {
+    color: var(--success);
+    background: var(--success-bg);
+}
+.revenue-change.negative {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+.deliprop-card-body {
+    padding: 1.5rem;
+}
+
+/* ===== REVENUE AMOUNT ===== */
+.revenue-amount {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    margin-bottom: 1.5rem;
+}
+.revenue-amount .currency {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+}
+.revenue-amount .amount {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* ===== CHART BARS ===== */
+.revenue-chart-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: 180px;
+    padding-top: 1rem;
+}
+
+.chart-bar-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+}
+
+.chart-bar {
+    width: 100%;
+    max-width: 32px;
+    background: linear-gradient(180deg, var(--secondary) 0%, var(--secondary-light) 100%);
+    border-radius: 4px 4px 0 0;
+    min-height: 20px;
+    transition: all 0.3s ease;
+}
+.chart-bar:hover {
+    opacity: 0.7;
+    transform: scaleY(1.05);
+    transform-origin: bottom;
+}
+
+.chart-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+}
+
+/* ===== ACTIVITIES ===== */
+.activities-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-light);
+}
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.activity-details { flex: 1; }
+.activity-name {
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+.activity-action {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+.activity-time {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+}
+
+.view-all-link {
+    font-size: 0.8rem;
+    color: var(--secondary);
+    text-decoration: none;
+    font-weight: 500;
+}
+.view-all-link:hover {
+    color: var(--secondary-dark);
+    text-decoration: underline;
+}
+
+/* ===== BOOKINGS ===== */
+.bookings-card .deliprop-card-header {
+    flex-wrap: wrap;
+}
+
+.booking-total-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+.booking-total {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.booking-total-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.booking-types {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.booking-type {
+    flex: 1;
+    text-align: center;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+}
+
+.booking-type .booking-number {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.booking-type .booking-type-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+.booking-type .booking-type-label i {
+    margin-right: 0.25rem;
+}
+
+.booking-type.online .booking-number {
+    color: var(--secondary);
+}
+.booking-type.offline .booking-number {
+    color: var(--primary);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .deliprop-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .deliprop-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .deliprop-stats {
+        grid-template-columns: 1fr;
+    }
+    .deliprop-stat .stat-number {
+        font-size: 1.8rem;
+    }
+    .revenue-amount .amount {
+        font-size: 1.8rem;
+    }
+    .revenue-chart-bars {
+        height: 140px;
+    }
+    .booking-types {
+        flex-direction: column;
+    }
+    .booking-total-info {
+        align-items: flex-start;
+    }
+    .deliprop-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .card-header-right {
+        flex-wrap: wrap;
+    }
+    
+    .force-booking-btn {
+        padding: 14px 30px !important;
+        font-size: 16px !important;
+        min-width: 150px !important;
+        width: 100% !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .deliprop-stat .stat-number {
+        font-size: 1.5rem;
+    }
+    .deliprop-stats {
+        gap: 0.75rem;
+    }
+    .activity-item {
+        padding: 0.5rem 0;
+    }
+}
+</style>
+{% endblock %}

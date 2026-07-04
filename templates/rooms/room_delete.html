@@ -1,0 +1,63 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Delete Room - Grand HMS{% endblock %}
+
+{% block content %}
+<div class="delete-page">
+    <div class="delete-card">
+        <div class="delete-card-header">
+            <div class="delete-icon">
+                <i class="fas fa-exclamation-triangle fa-2x"></i>
+            </div>
+            <div>
+                <h3>Delete Room {{ room.room_number }}</h3>
+                <p class="text-muted">This action cannot be undone</p>
+            </div>
+        </div>
+        
+        <div class="delete-card-body">
+            <div class="delete-summary">
+                <div class="delete-summary-row">
+                    <span>Room Number:</span>
+                    <span>{{ room.room_number }}</span>
+                </div>
+                <div class="delete-summary-row">
+                    <span>Room Type:</span>
+                    <span>{{ room.get_room_type_display }}</span>
+                </div>
+                <div class="delete-summary-row">
+                    <span>Status:</span>
+                    <span>{{ room.get_status_display }}</span>
+                </div>
+                <div class="delete-summary-row">
+                    <span>Total Bookings:</span>
+                    <span>{{ room.bookings.count }}</span>
+                </div>
+            </div>
+            
+            <div class="delete-warning">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Warning:</strong> Deleting this room will also remove all associated bookings and records.
+                    {% if room.bookings.exists %}
+                    <br>This room has {{ room.bookings.count }} existing booking(s).
+                    {% endif %}
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="delete-card-footer">
+                    <a href="{% url 'rooms:room_list' %}" class="btn btn-outline">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Permanently Delete
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

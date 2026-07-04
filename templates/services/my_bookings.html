@@ -1,0 +1,120 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}My Service Bookings - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">My Service Bookings</h1>
+        <p class="page-subtitle">View all your service bookings</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'services:service_list' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Book New Service
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <!-- Filters -->
+        <div class="flex gap-2 mb-4" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{% url 'services:my_bookings' %}" 
+               class="btn btn-{% if not status_filter %}primary{% else %}outline{% endif %} btn-sm">
+                All
+            </a>
+            <a href="{% url 'services:my_bookings' %}?status=pending" 
+               class="btn btn-{% if status_filter == 'pending' %}primary{% else %}outline{% endif %} btn-sm">
+                Pending
+            </a>
+            <a href="{% url 'services:my_bookings' %}?status=confirmed" 
+               class="btn btn-{% if status_filter == 'confirmed' %}primary{% else %}outline{% endif %} btn-sm">
+                Confirmed
+            </a>
+            <a href="{% url 'services:my_bookings' %}?status=in_progress" 
+               class="btn btn-{% if status_filter == 'in_progress' %}primary{% else %}outline{% endif %} btn-sm">
+                In Progress
+            </a>
+            <a href="{% url 'services:my_bookings' %}?status=completed" 
+               class="btn btn-{% if status_filter == 'completed' %}primary{% else %}outline{% endif %} btn-sm">
+                Completed
+            </a>
+            <a href="{% url 'services:my_bookings' %}?status=cancelled" 
+               class="btn btn-{% if status_filter == 'cancelled' %}primary{% else %}outline{% endif %} btn-sm">
+                Cancelled
+            </a>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Booking Date</th>
+                        <th>Quantity</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td><strong>{{ booking.service.name }}</strong></td>
+                        <td>{{ booking.booking_date|date:"M d, Y H:i" }}</td>
+                        <td>{{ booking.quantity }}</td>
+                        <td>रु {{ booking.total_price }}</td>
+                        <td>
+                            <span class="status-badge {{ booking.status }}">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if booking.status in 'pending,confirmed' %}
+                            <a href="{% url 'services:cancel_booking' booking.id %}" 
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Are you sure you want to cancel this booking?')">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            <i class="fas fa-calendar-plus" style="font-size: 2rem; color: #d1d5db;"></i>
+                            <p class="mt-2 text-muted">No service bookings found</p>
+                            <a href="{% url 'services:service_list' %}" class="btn btn-primary btn-sm mt-2">
+                                <i class="fas fa-plus"></i> Book a Service
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if bookings.has_other_pages %}
+        <div class="pagination" style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem;">
+            {% if bookings.has_previous %}
+                <a href="?page=1{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline btn-sm">&laquo; First</a>
+                <a href="?page={{ bookings.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline btn-sm">Previous</a>
+            {% endif %}
+            
+            <span class="current" style="padding: 0.5rem 1rem;">
+                Page {{ bookings.number }} of {{ bookings.paginator.num_pages }}
+            </span>
+            
+            {% if bookings.has_next %}
+                <a href="?page={{ bookings.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline btn-sm">Next</a>
+                <a href="?page={{ bookings.paginator.num_pages }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline btn-sm">Last &raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}

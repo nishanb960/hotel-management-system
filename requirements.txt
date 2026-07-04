@@ -1,0 +1,35 @@
+# Django Core
+Django==5.0.2
+Pillow==10.2.0
+python-decouple==3.8
+python-dotenv==1.0.1
+
+# UI & Forms
+django-jazzmin==2.6.0
+django-crispy-forms==2.1
+crispy-bootstrap5==2024.2
+django-widget-tweaks==1.5.0
+
+# Database & Excel
+mysqlclient==2.2.4
+openpyxl==3.1.2
+reportlab==4.1.0
+
+# REST Framework & Auth
+djangorestframework==3.14.0
+django-rest-knox==4.2.0
+django-cors-headers==3.14.0
+django-filter==24.1
+markdown==3.4.3
+
+# Social Auth
+django-allauth==0.61.0
+
+# Celery & Redis - WITHOUT django-celery-beat
+celery==5.3.4
+redis==5.0.1
+django-redis==5.4.0
+
+# Production
+gunicorn==21.2.0
+whitenoise==6.6.0

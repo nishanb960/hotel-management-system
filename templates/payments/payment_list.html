@@ -1,0 +1,781 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Payments - The Dwarika's Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== PAYMENT PAGE STYLES ===== */
+    .payments-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+    .breadcrumb a {
+        color: var(--text-muted);
+        text-decoration: none;
+    }
+    .breadcrumb a:hover {
+        color: var(--primary);
+    }
+    .breadcrumb .separator {
+        color: var(--border);
+    }
+    .breadcrumb .current {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .page-title {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+    .page-subtitle {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+    .page-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+    .stat-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        transition: all 0.3s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+        border-color: var(--secondary);
+    }
+    .stat-card .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.5rem;
+    }
+    .stat-card .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }
+    .stat-card .stat-icon.primary { background: var(--primary-dim); color: var(--primary); }
+    .stat-card .stat-icon.warning { background: var(--warning-bg); color: var(--warning); }
+    .stat-card .stat-icon.success { background: var(--success-bg); color: var(--success); }
+    .stat-card .stat-icon.info { background: var(--info-bg); color: var(--info); }
+    .stat-card .stat-number {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.2;
+    }
+    .stat-card .stat-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+    .stat-card .stat-change {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.1rem 0.5rem;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 0.25rem;
+    }
+    .stat-card .stat-change.positive {
+        color: var(--success);
+        background: var(--success-bg);
+    }
+    .stat-card .stat-change.negative {
+        color: var(--danger);
+        background: var(--danger-bg);
+    }
+    .stat-card .stat-change.neutral {
+        color: var(--text-muted);
+        background: var(--bg-elevated);
+    }
+
+    /* Filters */
+    .filters-bar {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .filter-group label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+    .filter-group select,
+    .filter-group input {
+        padding: 0.4rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg-elevated);
+        font-size: 0.8rem;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        min-width: 120px;
+    }
+    .filter-group select:focus,
+    .filter-group input:focus {
+        outline: none;
+        border-color: var(--secondary);
+        box-shadow: 0 0 0 2px var(--secondary-dim);
+    }
+    .filter-divider {
+        width: 1px;
+        height: 30px;
+        background: var(--border);
+    }
+    .filter-search {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 1;
+        min-width: 200px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.3rem 0.75rem;
+    }
+    .filter-search i {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+    .filter-search input {
+        border: none;
+        background: none;
+        outline: none;
+        flex: 1;
+        font-size: 0.8rem;
+        color: var(--text-primary);
+        padding: 0.3rem 0;
+    }
+    .filter-search input::placeholder {
+        color: var(--text-muted);
+    }
+    .filter-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem 1rem;
+        border-radius: var(--radius);
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        font-family: var(--font-body);
+        white-space: nowrap;
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        border-color: var(--primary);
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-primary);
+    }
+    .btn-outline {
+        background: transparent;
+        color: var(--text-secondary);
+        border-color: var(--border);
+    }
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-dim);
+    }
+    .btn-sm {
+        padding: 0.25rem 0.6rem;
+        font-size: 0.7rem;
+    }
+
+    /* Table */
+    .table-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+    }
+    .table-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .table-header h3 {
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+        font-weight: 500;
+        margin: 0;
+    }
+    .table-header .table-info {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+    .table-wrapper {
+        overflow-x: auto;
+        padding: 0;
+    }
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+    }
+    .table thead th {
+        background: var(--bg-elevated);
+        padding: 0.75rem 1rem;
+        text-align: left;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        border-bottom: 2px solid var(--border);
+    }
+    .table tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s;
+    }
+    .table tbody tr:hover {
+        background: var(--bg-elevated);
+    }
+    .table tbody td {
+        padding: 0.75rem 1rem;
+        color: var(--text-secondary);
+        vertical-align: middle;
+    }
+    .table tbody td:first-child {
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+    .table .font-mono {
+        font-family: var(--font-mono);
+    }
+    .table .text-center {
+        text-align: center;
+    }
+
+    /* Badges */
+    .badge {
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        display: inline-block;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-info { background: var(--info-bg); color: var(--info); }
+    .badge-primary { background: var(--primary-dim); color: var(--primary); }
+    .badge-muted { background: var(--bg-elevated); color: var(--text-muted); }
+
+    /* Method Badges */
+    .method-badge {
+        padding: 0.15rem 0.5rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.7rem;
+        font-weight: 500;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        display: inline-block;
+    }
+
+    /* Table Actions */
+    .table-actions {
+        display: flex;
+        gap: 0.3rem;
+        align-items: center;
+    }
+    .table-actions .btn {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.7rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+    .empty-state i {
+        font-size: 3rem;
+        color: var(--text-muted);
+        opacity: 0.3;
+        display: block;
+        margin-bottom: 1rem;
+    }
+    .empty-state p {
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.25rem;
+        padding: 1rem;
+        border-top: 1px solid var(--border);
+    }
+    .pagination .page-btn {
+        padding: 0.3rem 0.7rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.8rem;
+        transition: all 0.2s;
+    }
+    .pagination .page-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-dim);
+    }
+    .pagination .page-btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @media (max-width: 992px) {
+        .filters-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .filter-divider {
+            display: none;
+        }
+        .filter-group {
+            flex-wrap: wrap;
+        }
+        .filter-group select,
+        .filter-group input {
+            flex: 1;
+            min-width: auto;
+        }
+        .filter-search {
+            min-width: auto;
+        }
+        .filter-actions {
+            justify-content: flex-end;
+        }
+    }
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .page-actions {
+            width: 100%;
+        }
+        .page-actions .btn {
+            flex: 1;
+            justify-content: center;
+        }
+        .table-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        .filters-bar {
+            padding: 0.75rem;
+        }
+        .filter-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .filter-group label {
+            margin-bottom: 0.2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payments-container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="{% url 'dashboard:redirect' %}">Dashboard</a>
+        <span class="separator">/</span>
+        <span class="current">Payments</span>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Payments</h1>
+            <p class="page-subtitle">Track and manage all financial transactions</p>
+        </div>
+        <div class="page-actions">
+            <button class="btn btn-outline" onclick="window.print()">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+            <button class="btn btn-outline" id="exportPayments">
+                <i class="fas fa-file-excel"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-number">रु {{ total_revenue|default:0|floatformat:0 }}</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+                <div class="stat-icon primary">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+            <span class="stat-change positive">+12% from last month</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-number">{{ pending_count|default:0 }}</div>
+                    <div class="stat-label">Pending Payments</div>
+                </div>
+                <div class="stat-icon warning">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+            <span class="stat-change negative">Needs attention</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-number">{{ completed_count|default:0 }}</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-icon success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+            <span class="stat-change positive">This month</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-number">रु {{ monthly_revenue|default:0|floatformat:0 }}</div>
+                    <div class="stat-label">This Month</div>
+                </div>
+                <div class="stat-icon info">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+            </div>
+            <span class="stat-change positive">+8%</span>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-bar">
+        <div class="filter-group">
+            <label>Status</label>
+            <select id="statusFilter">
+                <option value="">All</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+                <option value="refunded">Refunded</option>
+            </select>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-group">
+            <label>Method</label>
+            <select id="methodFilter">
+                <option value="">All Methods</option>
+                <option value="cash">Cash</option>
+                <option value="card">Card</option>
+                <option value="bank_transfer">Bank Transfer</option>
+                <option value="esewa">eSewa</option>
+            </select>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-group">
+            <label>Date Range</label>
+            <input type="date" id="dateFrom" placeholder="dd/mm/yyyy">
+            <span style="color: var(--text-muted); font-size: 0.8rem;">to</span>
+            <input type="date" id="dateTo" placeholder="dd/mm/yyyy">
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-search">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search by ID, booking, customer...">
+        </div>
+
+        <div class="filter-actions">
+            <button class="btn btn-primary btn-sm" onclick="applyFilters()">
+                <i class="fas fa-filter"></i> Apply
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="clearFilters()">
+                <i class="fas fa-times"></i> Clear
+            </button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3>Payment Transactions</h3>
+            <span class="table-info">{{ payments|length }} records found</span>
+        </div>
+        <div class="table-wrapper">
+            <table class="table" id="paymentTable">
+                <thead>
+                    <tr>
+                        <th>Payment ID</th>
+                        <th>Booking</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td><span class="font-mono">#{{ payment.id }}</span></td>
+                        <td>
+                            {% if payment.booking %}
+                            <a href="{% url 'bookings:booking_detail' payment.booking.id %}" class="text-primary">
+                                #{{ payment.booking.id }}
+                            </a>
+                            {% else %}
+                            <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if payment.booking and payment.booking.user %}
+                            {{ payment.booking.user.get_full_name|default:payment.booking.user.username }}
+                            {% else %}
+                            <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td class="font-mono">रु {{ payment.amount|floatformat:0 }}</td>
+                        <td>
+                            <span class="method-badge">
+                                {% if payment.method %}
+                                    <i class="fas fa-circle"></i> {{ payment.method|title }}
+                                {% else %}
+                                    <i class="fas fa-circle"></i> N/A
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if payment.status == 'completed' %}badge-success
+                                {% elif payment.status == 'pending' %}badge-warning
+                                {% elif payment.status == 'failed' %}badge-danger
+                                {% elif payment.status == 'refunded' %}badge-muted
+                                {% else %}badge-info{% endif %}">
+                                {{ payment.status|title }}
+                            </span>
+                        </td>
+                        <td>{{ payment.payment_date|date:"M d, Y H:i"|default:"-" }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{% url 'payments:payment_detail' payment.id %}" class="btn btn-sm btn-outline" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if payment.status == 'pending' %}
+                                <a href="{% url 'payments:payment_edit' payment.id %}" class="btn btn-sm btn-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="fas fa-credit-card"></i>
+                                <p>No payments found</p>
+                                <a href="{% url 'payments:select_booking' %}" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i> New Payment
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if payments.has_other_pages %}
+        <div class="pagination">
+            {% if payments.has_previous %}
+            <a href="?page={{ payments.previous_page_number }}" class="page-btn">&laquo;</a>
+            {% endif %}
+            {% for num in payments.paginator.page_range %}
+                {% if payments.number == num %}
+                <span class="page-btn active">{{ num }}</span>
+                {% elif num > payments.number|add:'-3' and num < payments.number|add:'3' %}
+                <a href="?page={{ num }}" class="page-btn">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if payments.has_next %}
+            <a href="?page={{ payments.next_page_number }}" class="page-btn">&raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// ===== FILTER FUNCTIONS =====
+function applyFilters() {
+    const status = document.getElementById('statusFilter').value;
+    const method = document.getElementById('methodFilter').value;
+    const dateFrom = document.getElementById('dateFrom').value;
+    const dateTo = document.getElementById('dateTo').value;
+    const search = document.getElementById('searchInput').value;
+    
+    let url = '?';
+    if (status) url += 'status=' + status + '&';
+    if (method) url += 'method=' + method + '&';
+    if (dateFrom) url += 'date_from=' + dateFrom + '&';
+    if (dateTo) url += 'date_to=' + dateTo + '&';
+    if (search) url += 'search=' + encodeURIComponent(search) + '&';
+    
+    window.location.href = url;
+}
+
+function clearFilters() {
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('methodFilter').value = '';
+    document.getElementById('dateFrom').value = '';
+    document.getElementById('dateTo').value = '';
+    document.getElementById('searchInput').value = '';
+    window.location.href = window.location.pathname;
+}
+
+// ===== EXPORT =====
+document.getElementById('exportPayments')?.addEventListener('click', function() {
+    window.location.href = "{% url 'payments:export_payments' %}";
+});
+
+// ===== SEARCH ON ENTER =====
+document.getElementById('searchInput')?.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        applyFilters();
+    }
+});
+
+// ===== DATE SHORTCUTS =====
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    const todayStr = year + '-' + month + '-' + day;
+    
+    const dateFrom = document.getElementById('dateFrom');
+    const dateTo = document.getElementById('dateTo');
+    
+    if (!dateFrom.value) {
+        const thirtyDaysAgo = new Date(today);
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        const fromYear = thirtyDaysAgo.getFullYear();
+        const fromMonth = String(thirtyDaysAgo.getMonth() + 1).padStart(2, '0');
+        const fromDay = String(thirtyDaysAgo.getDate()).padStart(2, '0');
+        dateFrom.value = fromYear + '-' + fromMonth + '-' + fromDay;
+    }
+    if (!dateTo.value) {
+        dateTo.value = todayStr;
+    }
+});
+</script>
+{% endblock %}

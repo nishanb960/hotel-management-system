@@ -1,0 +1,21 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Customer Report - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">Customer Report</h1>
+        <p class="page-subtitle">Guest demographics and behavior</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p>Customer report coming soon...</p>
+        <p>Total Customers: {{ total_customers }}</p>
+        <p>New Customers (This Month): {{ new_customers }}</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Security Settings - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">Security Settings</h1>
+        <p class="page-subtitle">Change your password and security preferences</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'settings:settings' %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Current Password</label>
+                {{ form.old_password }}
+            </div>
+            
+            <div class="form-group">
+                <label>New Password</label>
+                {{ form.new_password1 }}
+                <small class="text-muted">Password must be at least 8 characters long</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                {{ form.new_password2 }}
+            </div>
+            
+            <div class="form-actions" style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <a href="{% url 'settings:settings' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-key"></i> Change Password
+                </button>
+            </div>
+        </form>
+        
+        <hr style="margin: 2rem 0;">
+        
+        <div class="security-info">
+            <h4>Security Tips</h4>
+            <ul style="color: var(--text-muted); line-height: 1.8;">
+                <li>Use a strong password with a mix of letters, numbers, and symbols</li>
+                <li>Never share your password with anyone</li>
+                <li>Enable two-factor authentication for extra security</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

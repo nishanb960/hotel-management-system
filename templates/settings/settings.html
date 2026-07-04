@@ -1,0 +1,40 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Settings - The Dwarika{% endblock %}
+
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">Settings</h1>
+        <p class="page-subtitle">Manage your account and preferences</p>
+    </div>
+</div>
+
+<div class="settings-grid">
+    <a href="{% url 'settings:profile' %}" class="settings-card">
+        <i class="fas fa-user-circle"></i>
+        <h3>Profile Settings</h3>
+        <p>Update your personal information</p>
+    </a>
+    
+    <a href="{% url 'settings:security' %}" class="settings-card">
+        <i class="fas fa-shield-alt"></i>
+        <h3>Security</h3>
+        <p>Change password and security settings</p>
+    </a>
+    
+    <a href="{% url 'settings:notifications' %}" class="settings-card">
+        <i class="fas fa-bell"></i>
+        <h3>Notifications</h3>
+        <p>Manage notification preferences</p>
+    </a>
+    
+    <a href="{% url 'settings:general' %}" class="settings-card">
+        <i class="fas fa-globe"></i>
+        <h3>General Settings</h3>
+        <p>Language, timezone and more</p>
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Select Booking for Payment - The Dwarika{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1 class="page-title">Select Booking</h1>
+        <p class="page-subtitle">Choose a booking to make payment for</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'payments:payment_list' %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back to Payments
+        </a>
+    </div>
+</div>
+
+<!-- Search -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="flex gap-2">
+            <input type="text" name="search" placeholder="Search by booking ID or guest name..." 
+                   value="{{ search_query }}" class="form-control" style="max-width: 400px;">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if search_query %}
+            <a href="{% url 'payments:select_booking' %}" class="btn btn-outline">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Total Amount</th>
+                        <th>Pending Amount</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td><strong>#{{ booking.booking_id }}</strong></td>
+                        <td>{{ booking.user.get_full_name }}</td>
+                        <td>{{ booking.room.room_number }}</td>
+                        <td>{{ booking.check_in|date:"M d, Y" }}</td>
+                        <td>{{ booking.check_out|date:"M d, Y" }}</td>
+                        <td>रु {{ booking.total_price }}</td>
+                        <td>
+                            <span class="text-danger">रु {{ booking.pending_amount }}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge {{ booking.status }}">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'payments:create_payment' booking.id %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-credit-card"></i> Pay Now
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4">
+                            <div class="empty-state">
+                                <i class="fas fa-check-circle" style="font-size: 3rem; color: #10b981;"></i>
+                                <p class="mt-2">All bookings are fully paid or no bookings available</p>
+                                <a href="{% url 'bookings:booking_create' %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Create Booking
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

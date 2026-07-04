@@ -1,0 +1,187 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Staff Dashboard - The Dwarika's Hotel{% endblock %}
+
+{% block content %}
+<div class="staff-dashboard">
+    <div class="dashboard-greeting">
+        <h1>Hi, {{ user.get_full_name|default:user.username }}!</h1>
+        <p>Staff overview and daily tasks</p>
+    </div>
+    
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ total_bookings|default:0 }}</div>
+            <div class="stat-label">Total Bookings</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ pending_approvals|default:0 }}</div>
+            <div class="stat-label">Pending Approvals</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ today_checkins|default:0 }}</div>
+            <div class="stat-label">Today's Check-ins</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ available_rooms|default:0 }}</div>
+            <div class="stat-label">Available Rooms</div>
+        </div>
+    </div>
+    
+    <!-- Recent Bookings -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Recent Bookings</h3>
+            <a href="{% url 'bookings:booking_list' %}" class="view-all-link">View All →</a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Guest</th>
+                            <th>Room</th>
+                            <th>Check In</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td>#{{ booking.id }}</td>
+                            <td>{{ booking.user.get_full_name|default:booking.user.username }}</td>
+                            <td>Room {{ booking.room.room_number }}</td>
+                            <td>{{ booking.check_in|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="status-badge {{ booking.status }}">
+                                    {{ booking.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">No bookings found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.staff-dashboard { max-width: 1200px; margin: 0 auto; }
+.dashboard-greeting { margin-bottom: 2rem; }
+.dashboard-greeting h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.dashboard-greeting p { color: var(--text-muted); font-size: 0.95rem; }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--secondary);
+}
+.stat-card .stat-number {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1;
+}
+.stat-card .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+.card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.card-header h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin: 0;
+}
+.card-body { padding: 0; }
+
+.table-responsive { overflow-x: auto; }
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+.table thead th {
+    background: var(--bg-elevated);
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border);
+}
+.table tbody tr { border-bottom: 1px solid var(--border); }
+.table tbody tr:hover { background: var(--bg-elevated); }
+.table tbody td { padding: 0.9rem 1rem; color: var(--text-secondary); }
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    display: inline-block;
+}
+.status-badge.confirmed { background: var(--success-bg); color: var(--success); }
+.status-badge.pending { background: var(--warning-bg); color: var(--warning); }
+.status-badge.checked_in { background: var(--info-bg); color: var(--info); }
+.status-badge.checked_out { background: var(--bg-elevated); color: var(--text-muted); }
+.status-badge.cancelled { background: var(--danger-bg); color: var(--danger); }
+
+.view-all-link {
+    font-size: 0.8rem;
+    color: var(--secondary);
+    text-decoration: none;
+    font-weight: 500;
+}
+.view-all-link:hover { color: var(--secondary-dark); text-decoration: underline; }
+
+@media (max-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+    .stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}

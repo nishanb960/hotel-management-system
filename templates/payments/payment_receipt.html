@@ -1,0 +1,127 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Payment Receipt - Grand HMS{% endblock %}
+
+{% block content %}
+<div class="receipt-page">
+    <div class="receipt-doc">
+        <div class="receipt-top">
+            <span class="receipt-brand-name">Grand Hotel Management System</span>
+            <div class="receipt-doc-label">PAYMENT RECEIPT</div>
+            <div class="receipt-status-pill {% if payment.status == 'completed' %}paid{% elif payment.status == 'pending' %}pending{% else %}refunded{% endif %}">
+                <i class="fas {% if payment.status == 'completed' %}fa-check-circle{% elif payment.status == 'pending' %}fa-clock{% else %}fa-undo-alt{% endif %}"></i>
+                {{ payment.get_status_display|upper }}
+            </div>
+        </div>
+        
+        <div class="receipt-body">
+            <div class="receipt-ref-row">
+                Receipt #: {{ payment.payment_id }}
+            </div>
+            
+            <div class="receipt-section">
+                <div class="receipt-section-title">Payment Details</div>
+                <div class="receipt-row">
+                    <span>Amount Paid</span>
+                    <span class="receipt-row-val font-mono">रु {{ payment.amount }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span>Payment Method</span>
+                    <span class="receipt-row-val">{{ payment.get_payment_method_display }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span>Transaction Date</span>
+                    <span class="receipt-row-val">{{ payment.payment_date|date:"F d, Y h:i A" }}</span>
+                </div>
+                {% if payment.transaction_id %}
+                <div class="receipt-row">
+                    <span>Transaction ID</span>
+                    <span class="receipt-row-val font-mono">{{ payment.transaction_id }}</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="receipt-section">
+                <div class="receipt-section-title">Booking Information</div>
+                <div class="receipt-row">
+                    <span>Booking ID</span>
+                    <span class="receipt-row-val font-mono">{{ payment.booking.booking_id }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span>Guest Name</span>
+                    <span class="receipt-row-val">{{ payment.user.get_full_name }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span>Room</span>
+                    <span class="receipt-row-val">{{ payment.booking.room.room_number }} - {{ payment.booking.room.get_room_type_display }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span>Stay Period</span>
+                    <span class="receipt-row-val">{{ payment.booking.check_in|date:"M d" }} - {{ payment.booking.check_out|date:"M d, Y" }}</span>
+                </div>
+            </div>
+            
+            <div class="receipt-total-box">
+                <span class="receipt-total-label">Total Paid</span>
+                <span class="receipt-total-amount">रु {{ payment.amount }}</span>
+            </div>
+            
+            {% if payment.notes %}
+            <div class="receipt-section">
+                <div class="receipt-section-title">Notes</div>
+                <div class="receipt-row">
+                    <span>{{ payment.notes }}</span>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="receipt-actions">
+                <button onclick="window.print()" class="btn btn-outline flex-1">
+                    <i class="fas fa-print"></i> Print Receipt
+                </button>
+                <button onclick="downloadReceipt()" class="btn btn-primary flex-1">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+            </div>
+            
+            <div class="receipt-note">
+                <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                Thank you for choosing Grand HMS. This is a system-generated receipt.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadReceipt() {
+    window.location.href = "{% url 'payments:generate_receipt' payment.id %}";
+}
+
+{% if auto_print %}
+window.onload = function() {
+    setTimeout(function() {
+        window.print();
+    }, 500);
+};
+{% endif %}
+</script>
+
+<style media="print">
+    .navbar, .sidebar, .page-header-actions, .receipt-actions, .site-footer {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    .receipt-page {
+        margin: 0;
+        padding: 0;
+    }
+    .receipt-doc {
+        border: none;
+        box-shadow: none;
+    }
+</style>
+{% endblock %}
