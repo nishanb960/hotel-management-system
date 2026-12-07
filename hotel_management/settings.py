@@ -3,6 +3,8 @@
 from pathlib import Path
 import os
 from decouple import config
+import os
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -67,6 +69,7 @@ MIDDLEWARE = [
     'django.middleware.locale.LocaleMiddleware',
     'hotel_management.middleware.ActivityMiddleware', 
     'allauth.account.middleware.AccountMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
 ]
 
 ROOT_URLCONF = 'hotel_management.urls'
@@ -248,10 +251,12 @@ SOCIALACCOUNT_PROVIDERS = {
             'key': ''
         },
         'SCOPE': ['profile', 'email'],
-        'AUTH_PARAMS': {'access_type': 'online'},
+        'AUTH_PARAMS': {
+            'access_type': 'online',
+        },
         'OAUTH_PKCE_ENABLED': True,
     },
-}
+
     'apple': {
         'APP': {
             'client_id': 'YOUR_APPLE_CLIENT_ID',
@@ -260,9 +265,8 @@ SOCIALACCOUNT_PROVIDERS = {
             'certificate_key': ''
         }
     }
-
-
-# Allauth settings
+}
+# Redirect after login
 LOGIN_REDIRECT_URL = '/dashboard/redirect/'
 ACCOUNT_LOGOUT_REDIRECT_URL = '/accounts/login/'
 ACCOUNT_EMAIL_REQUIRED = True
@@ -412,4 +416,26 @@ JAZZMIN_SETTINGS = {
     "changeform_format_overrides": {"auth.user": "collapsible", "auth.group": "vertical_tabs"},
     # Add a language dropdown into the admin
     "language_chooser": True,
+}
+
+DEBUG = "RENDER" not in os.environ
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+
+RENDER_EXTERNAL_HOSTNAME = os.environ.get(
+    "RENDER_EXTERNAL_HOSTNAME"
+)
+
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+SECRET_KEY = os.environ.get("SECRET_KEY", "development-key")
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
 }
